@@ -1,18 +1,18 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:minHeight="70dp" android:layout_height="wrap_content" android:paddingStart="8dp"
-    android:gravity="center_vertical" android:background="?attr/selectableItemBackground">
-    <ImageView android:id="@+id/art" android:layout_width="48dp" android:layout_height="48dp"
-        android:scaleType="centerCrop" android:importantForAccessibility="no"/>
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="64dp"
+    android:paddingStart="8dp" android:gravity="center_vertical" android:background="?attr/selectableItemBackground">
+    <com.google.android.material.imageview.ShapeableImageView android:id="@+id/art"
+        android:layout_width="48dp" android:layout_height="48dp" android:scaleType="centerCrop"
+        android:importantForAccessibility="no" app:shapeAppearanceOverlay="@style/ShapeAppearance.Gimmy.Art.Small"/>
     <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
         android:layout_marginStart="12dp" android:orientation="vertical">
         <TextView android:id="@+id/title" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:maxLines="1" android:ellipsize="end" android:textSize="16sp"
-            android:fontFamily="sans-serif-medium" android:textColor="?attr/colorOnSurface"/>
+            android:maxLines="1" android:ellipsize="end" android:textAppearance="@style/TextAppearance.Gimmy"/>
         <TextView android:id="@+id/subtitle" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:maxLines="1" android:ellipsize="end" android:textSize="13sp"
-            android:textColor="?attr/colorOnSurfaceVariant"/>
+            android:maxLines="1" android:ellipsize="end" android:textAppearance="@style/TextAppearance.Gimmy.Caption"/>
     </LinearLayout>
     <com.google.android.material.button.MaterialButton android:id="@+id/track_options"
-        style="@style/Gimmy.TextButton" android:layout_width="48dp" android:layout_height="wrap_content"
-        android:text="@string/more_options_symbol" android:textSize="20sp"/>
+        style="@style/Gimmy.IconButton" android:layout_width="48dp" android:layout_height="48dp"
+        app:icon="@drawable/ic_more" app:iconTint="?attr/colorOnSurfaceVariant"/>
 </LinearLayout>

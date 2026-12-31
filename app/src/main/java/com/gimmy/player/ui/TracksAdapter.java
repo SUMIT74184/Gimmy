@@ -1,5 +1,6 @@
 package com.gimmy.player.ui;
 
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -7,12 +8,14 @@ import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
+import androidx.core.graphics.ColorUtils;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 import com.bumptech.glide.Glide;
 import com.gimmy.player.R;
 import com.gimmy.player.data.Track;
+import com.google.android.material.color.MaterialColors;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.function.Consumer;
@@ -60,24 +63,22 @@ final class TracksAdapter extends ListAdapter<Track, TracksAdapter.Holder> {
         return String.format(Locale.getDefault(), "%d:%02d", seconds / 60, seconds % 60);
     }
 
-    static void playerArt(ImageView view, TextView title, Uri uri) {
-        android.content.res.ColorStateList original = title.getTextColors();
+    /** Loads the artwork and washes its centre colour down from the top of the player. */
+    static void playerArt(ImageView view, View panel, Uri uri) {
         Glide.with(view).asBitmap().disallowHardwareConfig().load(uri).placeholder(R.drawable.art_placeholder)
                 .fallback(R.drawable.art_placeholder).error(R.drawable.art_placeholder)
                 .into(new com.bumptech.glide.request.target.BitmapImageViewTarget(view) {
                     @Override protected void setResource(android.graphics.Bitmap image) {
                         super.setResource(image);
                         if (image == null) {
-                            title.setBackgroundColor(android.graphics.Color.TRANSPARENT);
-                            title.setTextColor(original);
+                            panel.setBackground(null);
                             return;
                         }
                         int color = image.getPixel(image.getWidth()/2, image.getHeight()/2)
                                 | android.graphics.Color.BLACK;
-                        title.setBackgroundColor(color);
-                        title.setTextColor(androidx.core.graphics.ColorUtils.calculateContrast(
-                                android.graphics.Color.WHITE, color) >= 4.5
-                                ? android.graphics.Color.WHITE : android.graphics.Color.BLACK);
+                        int surface = MaterialColors.getColor(panel, com.google.android.material.R.attr.colorSurface);
+                        panel.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{
+                                ColorUtils.blendARGB(surface, color, 0.3f), surface}));
                     }
                 });
     }

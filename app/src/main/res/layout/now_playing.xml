@@ -1,44 +1,65 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="wrap_content">
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="wrap_content" android:fillViewport="true">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:padding="20dp" android:gravity="center_horizontal" android:orientation="vertical">
-        <ImageView android:id="@+id/player_art" android:layout_width="200dp" android:layout_height="200dp"
-            android:scaleType="centerCrop" android:importantForAccessibility="no"/>
+        android:paddingHorizontal="16dp" android:paddingTop="8dp" android:paddingBottom="16dp"
+        android:gravity="center_horizontal" android:orientation="vertical">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:minHeight="48dp" android:gravity="center_vertical">
+            <com.google.android.material.button.MaterialButton android:id="@+id/player_close"
+                style="@style/Gimmy.IconButton" android:layout_width="48dp" android:layout_height="48dp"
+                app:icon="@drawable/ic_collapse" android:contentDescription="@string/close"/>
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:layout_marginEnd="48dp" android:gravity="center" android:text="@string/now_playing"
+                android:textAppearance="@style/TextAppearance.Gimmy.SmallBold"/>
+        </LinearLayout>
+        <Space android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"/>
+        <com.google.android.material.imageview.ShapeableImageView android:id="@+id/player_art"
+            android:layout_width="280dp" android:layout_height="280dp" android:layout_marginTop="16dp"
+            android:scaleType="centerCrop" android:importantForAccessibility="no"
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.Gimmy.Art"/>
         <TextView android:id="@+id/player_title" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:gravity="center" android:layout_marginTop="16dp"
-            android:textSize="26sp" android:fontFamily="serif" android:textColor="?attr/colorOnSurface"/>
+            android:layout_height="wrap_content" android:layout_marginHorizontal="8dp" android:layout_marginTop="24dp"
+            android:textAppearance="@style/TextAppearance.Gimmy.Title"/>
         <TextView android:id="@+id/player_artist" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:gravity="center" android:textColor="?attr/colorOnSurfaceVariant"/>
+            android:layout_height="wrap_content" android:layout_marginHorizontal="8dp" android:layout_marginTop="4dp"
+            android:textAppearance="@style/TextAppearance.Gimmy.BodyMuted"/>
         <SeekBar android:id="@+id/seek" android:layout_width="match_parent" android:layout_height="48dp"
+            android:layout_marginTop="8dp" android:paddingHorizontal="8dp"
             android:contentDescription="@string/playback_position"/>
         <TextView android:id="@+id/time" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:gravity="center" android:textColor="?attr/colorOnSurfaceVariant"/>
-        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center">
-            <com.google.android.material.button.MaterialButton android:id="@+id/previous"
-                style="@style/Gimmy.TextButton" android:layout_width="wrap_content"
-                android:layout_height="wrap_content" android:text="@string/previous"/>
-            <com.google.android.material.button.MaterialButton android:id="@+id/play"
-                style="@style/Gimmy.TextButton" android:layout_width="wrap_content"
-                android:layout_height="wrap_content" android:text="@string/play"/>
-            <com.google.android.material.button.MaterialButton android:id="@+id/next"
-                style="@style/Gimmy.TextButton" android:layout_width="wrap_content"
-                android:layout_height="wrap_content" android:text="@string/next"/>
-        </LinearLayout>
-        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center">
+            android:layout_marginHorizontal="8dp" android:textAppearance="@style/TextAppearance.Gimmy.Small"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:gravity="center_vertical">
             <com.google.android.material.button.MaterialButton android:id="@+id/shuffle"
-                style="@style/Gimmy.TextButton" android:layout_width="wrap_content"
-                android:layout_height="wrap_content" android:text="@string/shuffle"/>
+                style="@style/Gimmy.IconButton.Toggle" android:layout_width="48dp" android:layout_height="48dp"
+                app:icon="@drawable/ic_shuffle" android:contentDescription="@string/shuffle"/>
+            <Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1"/>
+            <com.google.android.material.button.MaterialButton android:id="@+id/previous"
+                style="@style/Gimmy.IconButton" android:layout_width="48dp" android:layout_height="48dp"
+                app:icon="@drawable/ic_previous" android:contentDescription="@string/previous"/>
+            <Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1"/>
+            <com.google.android.material.button.MaterialButton android:id="@+id/play"
+                style="@style/Gimmy.PlayButton" android:layout_width="72dp" android:layout_height="72dp"
+                app:icon="@drawable/ic_play" app:iconSize="32dp" android:contentDescription="@string/play"/>
+            <Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1"/>
+            <com.google.android.material.button.MaterialButton android:id="@+id/next"
+                style="@style/Gimmy.IconButton" android:layout_width="48dp" android:layout_height="48dp"
+                app:icon="@drawable/ic_next" android:contentDescription="@string/next"/>
+            <Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1"/>
             <com.google.android.material.button.MaterialButton android:id="@+id/repeat"
-                style="@style/Gimmy.TextButton" android:layout_width="wrap_content"
-                android:layout_height="wrap_content" android:text="@string/repeat"/>
+                style="@style/Gimmy.IconButton.Toggle" android:layout_width="48dp" android:layout_height="48dp"
+                app:icon="@drawable/ic_repeat" android:contentDescription="@string/repeat"/>
         </LinearLayout>
-        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center">
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="16dp" android:gravity="center">
             <com.google.android.material.button.MaterialButton android:id="@+id/queue"
-                style="@style/Gimmy.TextButton" android:layout_width="wrap_content"
+                style="@style/Gimmy.PillButton" android:layout_width="wrap_content"
                 android:layout_height="wrap_content" android:text="@string/queue"/>
             <com.google.android.material.button.MaterialButton android:id="@+id/stop"
-                style="@style/Gimmy.TextButton" android:layout_width="wrap_content"
-                android:layout_height="wrap_content" android:text="@string/stop"/>
+                style="@style/Gimmy.PillButton" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:layout_marginStart="8dp" android:text="@string/stop"/>
         </LinearLayout>
+        <Space android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"/>
     </LinearLayout>
 </ScrollView>

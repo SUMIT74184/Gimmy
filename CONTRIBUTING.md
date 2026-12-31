@@ -1,6 +1,6 @@
 # Contributing
 
-Use Java for application logic and XML for UI resources. Keep file access scoped to MediaStore and user-selected documents. Run the build, lint and tests from the README before opening a pull request. Record devices and observed behavior when validating playback or compression.
+Use Java for application logic and XML for UI resources. Follow [DESIGN.md](DESIGN.md) for color, type and component styles. Keep file access scoped to MediaStore and user-selected documents. Run the build, lint and tests from the README before opening a pull request. Record devices and observed behavior when validating playback or compression.
 
 Keep audio libraries, credentials, keystores and local configuration out of Git. Use generated test signals or properly licensed test fixtures. Provide device and Android version details in bug reports.
 

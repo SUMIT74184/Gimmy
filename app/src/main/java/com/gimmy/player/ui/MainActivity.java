@@ -11,7 +11,6 @@ import android.os.Looper;
 import android.view.View;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
-import android.widget.ImageButton;
 import android.widget.SeekBar;
 import android.widget.TextView;
 import androidx.activity.result.ActivityResultLauncher;
@@ -39,6 +38,7 @@ import com.gimmy.player.data.LibraryDatabase.Playlist;
 import com.gimmy.player.data.Track;
 import com.gimmy.player.playback.PlaybackService;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.common.util.concurrent.ListenableFuture;
@@ -113,13 +113,13 @@ public final class MainActivity extends AppCompatActivity {
             });
 
     @Override protected void onCreate(Bundle savedInstanceState) {
-        int theme = getSharedPreferences("appearance", MODE_PRIVATE).getInt("theme", 0);
+        int theme = Appearance.saved(this);
         getDelegate().setLocalNightMode(switch (theme) {
             case 1 -> AppCompatDelegate.MODE_NIGHT_NO;
             case 2, 3 -> AppCompatDelegate.MODE_NIGHT_YES;
             default -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM;
         });
-        if (theme == 3) setTheme(R.style.Theme_Gimmy_Black);
+        setTheme(theme == 3 ? R.style.Theme_Gimmy_Black : R.style.Theme_Gimmy);
         super.onCreate(savedInstanceState);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         setContentView(R.layout.activity_main);
@@ -342,7 +342,7 @@ public final class MainActivity extends AppCompatActivity {
             } else if (index == 1) {
                 new MaterialAlertDialogBuilder(this).setTitle("Appearance")
                         .setSingleChoiceItems(new String[]{"System", "Light", "Dark", "AMOLED black"},
-                                getSharedPreferences("appearance", MODE_PRIVATE).getInt("theme", 0), (picker, theme) -> {
+                                Appearance.saved(this), (picker, theme) -> {
                                     getSharedPreferences("appearance", MODE_PRIVATE).edit().putInt("theme", theme).apply();
                                     picker.dismiss();
                                     recreate();
@@ -406,12 +406,11 @@ public final class MainActivity extends AppCompatActivity {
     }
 
     private void createPlaylist(String firstTrack) {
-        EditText name = new EditText(this);
-        name.setHint("Playlist name");
-        name.setSingleLine();
-        name.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(100)});
         AlertDialog dialog = new MaterialAlertDialogBuilder(this).setTitle("New playlist")
-                .setView(name).setNegativeButton(android.R.string.cancel, null).setPositiveButton("Create", null).show();
+                .setView(R.layout.dialog_input).setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton("Create", null).show();
+        EditText name = Objects.requireNonNull(dialog.findViewById(R.id.input));
+        name.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(100)});
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(view -> {
             String value = name.getText().toString().trim();
             if (value.isEmpty()) {
@@ -491,6 +490,8 @@ public final class MainActivity extends AppCompatActivity {
     private void showPlayer() {
         if (player == null || player.getCurrentMediaItem() == null) return;
         playerPanel = getLayoutInflater().inflate(R.layout.now_playing, null);
+        // The dialog limits this to its own height, so the panel fills the screen and still scrolls when it is taller.
+        playerPanel.setMinimumHeight(getResources().getDisplayMetrics().heightPixels);
         displayedArt = null;
         TracksAdapter.art(playerPanel.findViewById(R.id.player_art), null);
         playerPanel.findViewById(R.id.play).setOnClickListener(view -> toggle());
@@ -515,10 +516,12 @@ public final class MainActivity extends AppCompatActivity {
                 if (player != null) player.seekTo(bar.getProgress() * 1000L);
             }
         });
-        nowPlaying = new MaterialAlertDialogBuilder(this).setTitle("Now playing").setView(playerPanel)
-                .setPositiveButton("Close", null).show();
+        nowPlaying = new MaterialAlertDialogBuilder(this, R.style.ThemeOverlay_Gimmy_Player)
+                .setView(playerPanel).show();
+        playerPanel.findViewById(R.id.player_close).setOnClickListener(view -> nowPlaying.dismiss());
         nowPlaying.getWindow().setLayout(-1, -1);
         if (nowPlaying.getWindow() != null) {
+            nowPlaying.getWindow().setTitle(getString(R.string.now_playing));
             nowPlaying.getWindow().setLayout(android.view.ViewGroup.LayoutParams.MATCH_PARENT,
                     android.view.ViewGroup.LayoutParams.MATCH_PARENT);
         }
@@ -564,27 +567,34 @@ public final class MainActivity extends AppCompatActivity {
         CharSequence title = player.getMediaMetadata().title;
         Uri art = player.getMediaMetadata().artworkUri;
         ((TextView) findViewById(R.id.mini_title)).setText(title);
-        ImageButton play = findViewById(R.id.mini_play);
         boolean playing = player.getPlayWhenReady();
-        play.setImageResource(playing ? R.drawable.ic_pause : R.drawable.ic_play);
-        play.setContentDescription(playing ? "Pause" : "Play");
+        renderPlayButton(findViewById(R.id.mini_play), playing);
         if (!Objects.equals(art, displayedArt) || findViewById(R.id.mini_art).getTag(R.id.mini_art) == null) {
             TracksAdapter.art(findViewById(R.id.mini_art), art);
             findViewById(R.id.mini_art).setTag(R.id.mini_art, Boolean.TRUE);
             if (playerPanel != null) TracksAdapter.playerArt(playerPanel.findViewById(R.id.player_art),
-                    playerPanel.findViewById(R.id.player_title), art);
+                    playerPanel, art);
             displayedArt = art;
         }
         if (playerPanel == null) return;
         ((TextView) playerPanel.findViewById(R.id.player_title)).setText(title);
         ((TextView) playerPanel.findViewById(R.id.player_artist)).setText(player.getMediaMetadata().artist);
-        ((TextView) playerPanel.findViewById(R.id.play)).setText(playing ? "Pause" : "Play");
-        ((TextView) playerPanel.findViewById(R.id.shuffle)).setText(
-                player.getShuffleModeEnabled() ? "Shuffle on" : "Shuffle off");
-        String[] repeat = {"Repeat off", "Repeat one", "Repeat all"};
-        ((TextView) playerPanel.findViewById(R.id.repeat)).setText(repeat[player.getRepeatMode()]);
+        renderPlayButton(playerPanel.findViewById(R.id.play), playing);
+        View shuffle = playerPanel.findViewById(R.id.shuffle);
+        shuffle.setActivated(player.getShuffleModeEnabled());
+        shuffle.setContentDescription(player.getShuffleModeEnabled() ? "Shuffle on" : "Shuffle off");
+        MaterialButton repeat = playerPanel.findViewById(R.id.repeat);
+        int mode = player.getRepeatMode();
+        repeat.setActivated(mode != Player.REPEAT_MODE_OFF);
+        repeat.setIconResource(mode == Player.REPEAT_MODE_ONE ? R.drawable.ic_repeat_one : R.drawable.ic_repeat);
+        repeat.setContentDescription(new String[]{"Repeat off", "Repeat one", "Repeat all"}[mode]);
         handler.removeCallbacks(progress);
         progress.run();
+    }
+
+    private static void renderPlayButton(MaterialButton button, boolean playing) {
+        button.setIconResource(playing ? R.drawable.ic_pause : R.drawable.ic_play);
+        button.setContentDescription(playing ? "Pause" : "Play");
     }
 
     private void updateProgress() {

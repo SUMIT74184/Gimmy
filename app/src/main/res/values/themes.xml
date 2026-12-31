@@ -1,23 +1,222 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Gimmy</string>
     <plurals name="track_count"><item quantity="one">%d track</item><item quantity="other">%d tracks</item></plurals>
     <style name="Theme.Gimmy" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/accent</item>
         <item name="colorOnPrimary">@color/on_accent</item>
+        <item name="colorPrimaryContainer">@color/raised_high</item>
+        <item name="colorOnPrimaryContainer">@color/ink</item>
+        <item name="colorSecondary">@color/muted</item>
+        <item name="colorOnSecondary">@color/canvas</item>
+        <item name="colorSecondaryContainer">@color/raised_high</item>
+        <item name="colorOnSecondaryContainer">@color/ink</item>
+        <item name="colorError">@color/negative</item>
+        <item name="colorOutline">@color/outline</item>
+        <item name="colorOutlineVariant">@color/outline_subtle</item>
         <item name="colorSurface">@color/canvas</item>
         <item name="colorOnSurface">@color/ink</item>
+        <item name="colorSurfaceVariant">@color/raised_high</item>
         <item name="colorOnSurfaceVariant">@color/muted</item>
+        <item name="colorSurfaceContainerLowest">@color/canvas</item>
+        <item name="colorSurfaceContainerLow">@color/panel</item>
+        <item name="colorSurfaceContainer">@color/control</item>
+        <item name="colorSurfaceContainerHigh">@color/raised</item>
+        <item name="colorSurfaceContainerHighest">@color/raised_high</item>
+        <item name="colorSurfaceInverse">@color/toast</item>
+        <item name="colorOnSurfaceInverse">@color/on_toast</item>
+        <item name="elevationOverlayEnabled">false</item>
         <item name="android:windowBackground">@color/canvas</item>
-        <item name="colorSecondaryContainer">@color/panel</item>
-        <item name="colorOnSecondaryContainer">@color/ink</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.Gimmy.Title</item>
+        <item name="materialButtonStyle">@style/Gimmy.Button</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.Gimmy.Dialog</item>
+        <item name="bottomNavigationStyle">@style/Gimmy.BottomNavigation</item>
+        <item name="linearProgressIndicatorStyle">@style/Gimmy.Progress</item>
     </style>
     <style name="Theme.Gimmy.Black" parent="Theme.Gimmy">
         <item name="colorSurface">#000000</item>
         <item name="android:windowBackground">#000000</item>
     </style>
-    <style name="Gimmy.TextButton" parent="Widget.Material3.Button.TextButton">
+    <!-- Shown until MainActivity applies the saved appearance. Dark is the default. -->
+    <style name="Theme.Gimmy.Launch" parent="Theme.Gimmy">
+        <item name="android:windowBackground">@color/launch</item>
+    </style>
+
+    <!-- Type: bold or regular, 12sp to 24sp, with tracked capitals reserved for button labels. -->
+    <style name="TextAppearance.Gimmy" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:textSize">16sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+    <style name="TextAppearance.Gimmy.Title">
+        <item name="android:textSize">24sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="TextAppearance.Gimmy.Feature">
+        <item name="android:textSize">18sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="TextAppearance.Gimmy.BodyBold">
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="TextAppearance.Gimmy.BodyMuted">
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+    <style name="TextAppearance.Gimmy.Caption">
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+    <style name="TextAppearance.Gimmy.Small">
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+    <style name="TextAppearance.Gimmy.SmallBold">
+        <item name="android:textSize">12sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="TextAppearance.Gimmy.Button" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:textSize">14sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.1</item>
+    </style>
+
+    <!-- Shape: small radii on artwork and cards. Buttons keep Material's full pill and circle. -->
+    <style name="ShapeAppearance.Gimmy.Art" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">6dp</item>
+    </style>
+    <style name="ShapeAppearance.Gimmy.Art.Small">
+        <item name="cornerSize">4dp</item>
+    </style>
+    <style name="ShapeAppearance.Gimmy.Dialog" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">8dp</item>
+    </style>
+    <style name="ShapeAppearance.Gimmy.Player" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">0dp</item>
+    </style>
+
+    <!-- Buttons: green for primary actions and playback, achromatic for everything else. -->
+    <style name="Gimmy.Button" parent="Widget.Material3.Button">
+        <item name="android:minHeight">48dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Gimmy.Button</item>
+        <item name="android:textAllCaps">true</item>
+    </style>
+    <style name="Gimmy.PillButton" parent="Widget.Material3.Button.TonalButton">
         <item name="android:minWidth">48dp</item>
         <item name="android:minHeight">48dp</item>
-        <item name="android:textAllCaps">false</item>
+        <item name="android:paddingLeft">16dp</item>
+        <item name="android:paddingRight">16dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Gimmy.Button</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="materialThemeOverlay">@style/ThemeOverlay.Gimmy.Button.Pill</item>
+    </style>
+    <style name="Gimmy.OutlinedButton" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:minWidth">48dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingLeft">16dp</item>
+        <item name="android:paddingRight">16dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Gimmy.Button</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="materialThemeOverlay">@style/ThemeOverlay.Gimmy.Button.Neutral</item>
+    </style>
+    <style name="Gimmy.IconButton" parent="Widget.Material3.Button.IconButton">
+        <item name="android:minWidth">48dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingLeft">8dp</item>
+        <item name="android:paddingRight">8dp</item>
+        <item name="iconSize">24dp</item>
+        <item name="iconGravity">textStart</item>
+        <item name="materialThemeOverlay">@style/ThemeOverlay.Gimmy.Button.Neutral</item>
+    </style>
+    <style name="Gimmy.IconButton.Toggle">
+        <item name="iconTint">@color/toggle_icon</item>
+        <item name="backgroundTint">@color/toggle_container</item>
+    </style>
+    <style name="Gimmy.PlayButton" parent="Widget.Material3.Button.IconButton.Filled">
+        <item name="android:paddingLeft">8dp</item>
+        <item name="android:paddingRight">8dp</item>
+        <item name="iconSize">24dp</item>
+        <item name="iconGravity">textStart</item>
+    </style>
+    <style name="ThemeOverlay.Gimmy.Button.Neutral" parent="">
+        <item name="colorOnContainer">?attr/colorOnSurface</item>
+        <item name="colorContainer">@android:color/transparent</item>
+    </style>
+    <style name="ThemeOverlay.Gimmy.Button.Pill" parent="ThemeOverlay.Material3.Button.TonalButton">
+        <item name="colorOnContainer">?attr/colorOnSurface</item>
+        <item name="colorContainer">?attr/colorSurfaceContainer</item>
+    </style>
+
+    <!-- Dialogs -->
+    <style name="ThemeOverlay.Gimmy.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="alertDialogStyle">@style/Gimmy.Dialog</item>
+        <item name="android:dialogCornerRadius" tools:targetApi="28">8dp</item>
+        <item name="android:windowElevation">24dp</item>
+        <item name="android:checkedTextViewStyle">@style/Gimmy.DialogChoice</item>
+        <item name="materialAlertDialogBodyTextStyle">@style/Gimmy.DialogBody</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Gimmy.DialogButton.Primary</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Gimmy.DialogButton</item>
+        <item name="buttonBarNeutralButtonStyle">@style/Gimmy.DialogButton.Leading</item>
+    </style>
+    <style name="ThemeOverlay.Gimmy.Player" parent="ThemeOverlay.Gimmy.Dialog">
+        <item name="alertDialogStyle">@style/Gimmy.Dialog.Player</item>
+        <item name="android:dialogCornerRadius" tools:targetApi="28">0dp</item>
+    </style>
+    <style name="Gimmy.Dialog" parent="MaterialAlertDialog.Material3">
+        <item name="shapeAppearance">@style/ShapeAppearance.Gimmy.Dialog</item>
+    </style>
+    <style name="Gimmy.Dialog.Player">
+        <item name="shapeAppearance">@style/ShapeAppearance.Gimmy.Player</item>
+        <item name="backgroundTint">?attr/colorSurface</item>
+        <item name="backgroundInsetStart">0dp</item>
+        <item name="backgroundInsetTop">0dp</item>
+        <item name="backgroundInsetEnd">0dp</item>
+        <item name="backgroundInsetBottom">0dp</item>
+    </style>
+    <style name="Gimmy.DialogBody" parent="MaterialAlertDialog.Material3.Body.Text">
+        <item name="android:textAppearance">@style/TextAppearance.Gimmy</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+    <style name="Gimmy.DialogChoice" parent="Widget.Material3.CheckedTextView">
+        <item name="android:textAppearance">@style/TextAppearance.Gimmy</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+        <item name="android:drawableTint">@color/choice_indicator</item>
+        <item name="drawableTint">@color/choice_indicator</item>
+    </style>
+    <style name="Gimmy.DialogButton" parent="Widget.Material3.Button.TextButton.Dialog">
+        <item name="android:textAppearance">@style/TextAppearance.Gimmy.Button</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="materialThemeOverlay">@style/ThemeOverlay.Gimmy.Button.Neutral</item>
+    </style>
+    <style name="Gimmy.DialogButton.Primary">
+        <item name="materialThemeOverlay">@style/ThemeOverlay.Material3.Button.TextButton</item>
+    </style>
+    <style name="Gimmy.DialogButton.Leading" parent="Widget.Material3.Button.TextButton.Dialog.Flush">
+        <item name="android:textAppearance">@style/TextAppearance.Gimmy.Button</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="materialThemeOverlay">@style/ThemeOverlay.Gimmy.Button.Neutral</item>
+    </style>
+
+    <!-- Inputs, navigation and progress -->
+    <style name="Gimmy.Input" parent="Widget.AppCompat.EditText">
+        <item name="android:background">@drawable/input_pill</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingStart">20dp</item>
+        <item name="android:paddingEnd">20dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Gimmy</item>
+        <item name="android:textColorHint">?attr/colorOnSurfaceVariant</item>
+    </style>
+    <style name="Gimmy.BottomNavigation" parent="Widget.Material3.BottomNavigationView">
+        <item name="itemActiveIndicatorStyle">@null</item>
+        <item name="itemIconTint">@color/navigation_item</item>
+        <item name="itemTextColor">@color/navigation_item</item>
+        <item name="itemTextAppearanceActive">@style/TextAppearance.Gimmy.SmallBold</item>
+        <item name="itemTextAppearanceInactive">@style/TextAppearance.Gimmy.Small</item>
+    </style>
+    <style name="Gimmy.Progress" parent="Widget.Material3.LinearProgressIndicator">
+        <item name="trackColor">?attr/colorOutlineVariant</item>
+        <item name="indicatorTrackGapSize">0dp</item>
+        <item name="trackStopIndicatorSize">0dp</item>
     </style>
 </resources>

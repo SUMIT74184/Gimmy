@@ -66,7 +66,7 @@ public final class StorageActivity extends AppCompatActivity {
     }
 
     @Override protected void onCreate(Bundle state) {
-        int theme = getSharedPreferences("appearance", MODE_PRIVATE).getInt("theme", 0);
+        int theme = Appearance.saved(this);
         getDelegate().setLocalNightMode(switch (theme) {
             case 1 -> AppCompatDelegate.MODE_NIGHT_NO;
             case 2, 3 -> AppCompatDelegate.MODE_NIGHT_YES;
@@ -163,13 +163,13 @@ public final class StorageActivity extends AppCompatActivity {
                     if (choice < 4) setQuota(choices[choice] * StoragePolicy.GB);
                     else if (choice == 5) setQuota(Long.MAX_VALUE);
                     else {
-                        EditText input = new EditText(this);
+                        var custom = new MaterialAlertDialogBuilder(this).setTitle("Custom quota")
+                                .setView(R.layout.dialog_input).setNegativeButton(android.R.string.cancel, null)
+                                .setPositiveButton("Save", null).show();
+                        EditText input = java.util.Objects.requireNonNull(custom.findViewById(R.id.input));
                         input.setHint("Limit in GB");
                         input.setInputType(android.text.InputType.TYPE_CLASS_NUMBER
                                 | android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL);
-                        var custom = new MaterialAlertDialogBuilder(this).setTitle("Custom quota")
-                                .setView(input).setNegativeButton(android.R.string.cancel, null)
-                                .setPositiveButton("Save", null).show();
                         custom.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener(view -> {
                             try {
                                 long limit = new java.math.BigDecimal(input.getText().toString())

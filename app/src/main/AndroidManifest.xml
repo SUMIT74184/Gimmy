@@ -8,6 +8,7 @@
     <application android:usesCleartextTraffic="false" android:allowBackup="false" android:dataExtractionRules="@xml/data_extraction_rules" android:icon="@drawable/ic_gimmy"
         android:label="@string/app_name" android:theme="@style/Theme.Gimmy">
         <activity android:name=".ui.MainActivity" android:exported="true"
+            android:theme="@style/Theme.Gimmy.Launch"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

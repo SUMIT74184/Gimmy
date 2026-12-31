@@ -5,6 +5,7 @@
     <string name="change_quota">Change quota</string>
     <string name="choose_quality">Choose quality</string>
     <string name="choose_tracks">Choose tracks</string>
+    <string name="close">Close</string>
     <string name="compression">Compression</string>
     <string name="favourites">Favourites</string>
     <string name="find_identical_files">Find identical files</string>
@@ -13,12 +14,13 @@
     <string name="largest_tracks">Largest tracks</string>
     <string name="library">Library</string>
     <string name="manage_optimized_copies">Manage optimized copies</string>
-    <string name="more_options_symbol">⋯</string>
     <string name="next">Next</string>
+    <string name="now_playing">Now playing</string>
     <string name="options">Options</string>
     <string name="play">Play</string>
     <string name="play_all">Play all</string>
     <string name="playback_position">Playback position</string>
+    <string name="playlist_name">Playlist name</string>
     <string name="playlists">Playlists</string>
     <string name="previous">Previous</string>
     <string name="queue">Queue</string>
