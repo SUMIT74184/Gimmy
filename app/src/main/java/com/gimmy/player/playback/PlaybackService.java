@@ -9,6 +9,7 @@ import androidx.media3.common.AudioAttributes;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.MediaMetadata;
 import androidx.media3.common.Player;
+import androidx.media3.common.TrackSelectionParameters.AudioOffloadPreferences;
 import androidx.media3.exoplayer.ExoPlayer;
 import androidx.media3.session.MediaSession;
 import androidx.media3.session.MediaSessionService;
@@ -27,6 +28,9 @@ public final class PlaybackService extends MediaSessionService {
     private MediaSession session;
     private ExoPlayer player;
     private boolean countedCurrent;
+    private final SharedPreferences.OnSharedPreferenceChangeListener settingChanged = (settings, key) -> {
+        if (PlaybackSettings.OFFLOAD.equals(key) && session != null) offload(PlaybackSettings.offload(this));
+    };
     private final Runnable checkpoint = new Runnable() {
         @Override public void run() {
             savePosition();
@@ -78,6 +82,10 @@ public final class PlaybackService extends MediaSessionService {
             }
         });
         disk.execute(() -> {
+            PlaybackSettings.preferences(this).registerOnSharedPreferenceChangeListener(settingChanged);
+            if (PlaybackSettings.offload(this)) handler.post(() -> {
+                if (session != null) offload(true);
+            });
             SharedPreferences prefs = getSharedPreferences("playback", MODE_PRIVATE);
             String id = prefs.getString("uri", "");
             if (!id.startsWith("content://")) return;
@@ -90,6 +98,15 @@ public final class PlaybackService extends MediaSessionService {
                     player.setMediaItem(item, position);
             });
         });
+    }
+
+    /** Hands decoding to the phone's audio chip where the format allows it, so the CPU can sleep. */
+    private void offload(boolean enabled) {
+        player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
+                .setAudioOffloadPreferences(new AudioOffloadPreferences.Builder()
+                        .setAudioOffloadMode(enabled ? AudioOffloadPreferences.AUDIO_OFFLOAD_MODE_ENABLED
+                                : AudioOffloadPreferences.AUDIO_OFFLOAD_MODE_DISABLED)
+                        .setIsGaplessSupportRequired(true).build()).build());
     }
 
     private void savePosition() {
@@ -111,6 +128,7 @@ public final class PlaybackService extends MediaSessionService {
 
     @Override public void onDestroy() {
         savePosition();
+        PlaybackSettings.preferences(this).unregisterOnSharedPreferenceChangeListener(settingChanged);
         handler.removeCallbacks(checkpoint);
         session.release();
         session = null;

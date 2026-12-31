@@ -2,6 +2,28 @@ plugins {
     id 'com.android.application'
 }
 
+// The Supabase project for accounts and sync. Without one, Gimmy keeps everything on the device.
+def localSettings = new Properties()
+def localSettingsFile = rootProject.file('local.properties')
+if (localSettingsFile.exists()) localSettingsFile.withInputStream { localSettings.load(it) }
+def setting = { name, variable ->
+    (localSettings.getProperty(name) ?: providers.environmentVariable(variable).getOrElse('')).trim()
+}
+def supabaseUrl = setting('supabase.url', 'SUPABASE_URL').replaceFirst('/+$', '')
+def supabaseKey = setting('supabase.key', 'SUPABASE_PUBLISHABLE_KEY')
+if (supabaseUrl.isEmpty() != supabaseKey.isEmpty()) {
+    throw new GradleException('Set both supabase.url and supabase.key, or neither.')
+}
+if (!supabaseUrl.isEmpty() && !(supabaseUrl ==~ /https:\/\/[A-Za-z0-9.-]+/)) {
+    throw new GradleException('supabase.url must look like https://your-project.supabase.co')
+}
+// Anyone can read a key inside an APK. The publishable key is made for that; a secret key opens every account.
+def supabaseRole = supabaseKey.count('.') == 2 ? new String(supabaseKey.split('\\.')[1].decodeBase64Url()) : ''
+if (supabaseKey.startsWith('sb_secret_') || supabaseRole.contains('service_role')) {
+    throw new GradleException('supabase.key is a secret key. Use the publishable key (or the older anon key) instead.')
+}
+if (!(supabaseKey ==~ /[A-Za-z0-9._-]*/)) throw new GradleException('supabase.key has unexpected characters.')
+
 android {
     namespace 'com.gimmy.player'
     compileSdk 36
@@ -13,11 +35,17 @@ android {
         versionCode 1
         versionName '0.1.0'
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+        buildConfigField 'String', 'SUPABASE_URL', "\"$supabaseUrl\""
+        buildConfigField 'String', 'SUPABASE_KEY', "\"$supabaseKey\""
         javaCompileOptions {
             annotationProcessorOptions {
                 arguments += ['room.schemaLocation': "$projectDir/schemas".toString()]
             }
         }
+    }
+
+    buildFeatures {
+        buildConfig true
     }
 
     compileOptions {
@@ -35,6 +63,23 @@ android {
             initWith release
             signingConfig signingConfigs.debug
             matchingFallbacks = ['release']
+            // Measurements open the library directly instead of the sign-in screen.
+            buildConfigField 'String', 'SUPABASE_URL', '""'
+            buildConfigField 'String', 'SUPABASE_KEY', '""'
+        }
+        // Used only to record baseline profiles, which need the original class names.
+        profile {
+            initWith benchmark
+            minifyEnabled false
+            shrinkResources false
+        }
+    }
+
+    // Both measuring builds can be traced from a shell and filled with test tracks.
+    sourceSets {
+        profile {
+            manifest.srcFile 'src/benchmark/AndroidManifest.xml'
+            java.srcDirs = ['src/benchmark/java']
         }
     }
 }
@@ -42,6 +87,8 @@ android {
 dependencies {
     implementation 'androidx.appcompat:appcompat:1.7.1'
     implementation 'androidx.core:core:1.16.0'
+    implementation 'androidx.drawerlayout:drawerlayout:1.1.1'
+    implementation 'androidx.profileinstaller:profileinstaller:1.4.0'
     implementation 'androidx.recyclerview:recyclerview:1.4.0'
     implementation 'androidx.lifecycle:lifecycle-livedata:2.9.2'
     implementation 'androidx.lifecycle:lifecycle-viewmodel:2.9.2'
@@ -53,6 +100,7 @@ dependencies {
     annotationProcessor 'androidx.room:room-compiler:2.7.2'
     implementation 'com.github.bumptech.glide:glide:4.16.0'
     testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'
     androidTestImplementation 'androidx.test.ext:junit:1.2.1'
     androidTestImplementation 'androidx.test:runner:1.6.2'
 }

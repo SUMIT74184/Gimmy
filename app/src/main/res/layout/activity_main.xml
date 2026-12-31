@@ -1,81 +1,91 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.drawerlayout.widget.DrawerLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent"
-    android:orientation="vertical">
-    <LinearLayout android:layout_width="match_parent" android:layout_height="64dp"
-        android:paddingStart="16dp" android:paddingEnd="8dp" android:gravity="center_vertical">
-        <ImageView android:layout_width="28dp" android:layout_height="28dp"
-            android:src="@drawable/ic_gimmy" android:importantForAccessibility="no"/>
-        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-            android:layout_marginStart="8dp" android:text="@string/app_name"
-            android:maxLines="1" android:ellipsize="end"
-            android:textAppearance="@style/TextAppearance.Gimmy.Feature"/>
-        <com.google.android.material.button.MaterialButton android:id="@+id/import_music"
-            style="@style/Gimmy.PillButton" android:layout_width="wrap_content"
-            android:layout_height="wrap_content" android:text="@string/import_label"/>
-        <com.google.android.material.button.MaterialButton android:id="@+id/options"
-            style="@style/Gimmy.IconButton" android:layout_width="48dp" android:layout_height="48dp"
-            android:layout_marginStart="4dp" app:icon="@drawable/ic_more"
-            android:contentDescription="@string/options"/>
-    </LinearLayout>
-    <TextView android:id="@+id/heading" android:layout_width="match_parent"
-        android:layout_height="wrap_content" android:layout_marginHorizontal="16dp"
-        android:layout_marginTop="8dp" android:textAppearance="@style/TextAppearance.Gimmy.Title"/>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:paddingHorizontal="16dp" android:paddingBottom="8dp" android:gravity="center_vertical">
-        <TextView android:id="@+id/count" android:layout_width="0dp" android:layout_height="wrap_content"
-            android:layout_weight="1" android:layout_marginEnd="8dp"
-            android:textAppearance="@style/TextAppearance.Gimmy.Caption"/>
-        <com.google.android.material.button.MaterialButton android:id="@+id/browse"
-            style="@style/Gimmy.OutlinedButton" android:layout_width="wrap_content"
-            android:layout_height="wrap_content" android:text="@string/browse"/>
-        <com.google.android.material.button.MaterialButton android:id="@+id/play_all"
-            style="@style/Gimmy.PlayButton" android:layout_width="56dp" android:layout_height="56dp"
-            android:layout_marginStart="8dp" app:icon="@drawable/ic_play"
-            android:contentDescription="@string/play_all"/>
-    </LinearLayout>
-    <EditText android:id="@+id/search" style="@style/Gimmy.Input"
-        android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginHorizontal="16dp" android:layout_marginBottom="8dp"
-        android:paddingStart="16dp" android:paddingEnd="20dp" android:drawableStart="@drawable/ic_search" android:drawablePadding="12dp"
-        android:drawableTint="?attr/colorOnSurfaceVariant" android:hint="@string/search_songs_artists_and_albums"
-        android:importantForAutofill="no" android:inputType="text" android:maxLines="1" android:visibility="gone"/>
-    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
-        <androidx.recyclerview.widget.RecyclerView android:id="@+id/tracks" android:layout_width="match_parent"
-            android:layout_height="match_parent" android:clipToPadding="false" android:paddingHorizontal="8dp"
-            android:paddingBottom="8dp"/>
-        <LinearLayout android:id="@+id/empty" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_gravity="center" android:padding="24dp" android:gravity="center" android:orientation="vertical">
-            <com.google.android.material.imageview.ShapeableImageView android:layout_width="96dp"
-                android:layout_height="96dp" android:src="@drawable/art_placeholder"
-                android:importantForAccessibility="no" app:shapeAppearanceOverlay="@style/ShapeAppearance.Gimmy.Art"/>
-            <TextView android:id="@+id/empty_text" android:layout_width="wrap_content"
-                android:layout_height="wrap_content" android:layout_marginTop="16dp" android:gravity="center"
-                android:textAppearance="@style/TextAppearance.Gimmy.BodyMuted"/>
-            <com.google.android.material.button.MaterialButton android:id="@+id/empty_action"
-                android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"/>
+    android:id="@+id/drawer" android:layout_width="match_parent" android:layout_height="match_parent">
+    <LinearLayout
+        android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:clipToPadding="false" android:orientation="vertical">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="64dp"
+            android:paddingStart="4dp" android:paddingEnd="16dp" android:gravity="center_vertical">
+            <com.google.android.material.button.MaterialButton android:id="@+id/menu"
+                style="@style/Gimmy.IconButton" android:layout_width="48dp" android:layout_height="48dp"
+                app:icon="@drawable/ic_menu" android:contentDescription="@string/menu"/>
+            <ImageView android:layout_width="28dp" android:layout_height="28dp" android:layout_marginStart="4dp"
+                android:src="@drawable/ic_wave" app:tint="?attr/colorPrimary" android:importantForAccessibility="no"/>
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:layout_marginStart="8dp" android:text="@string/app_name"
+                android:maxLines="1" android:ellipsize="end"
+                android:textAppearance="@style/TextAppearance.Gimmy.Feature"/>
+            <com.google.android.material.button.MaterialButton android:id="@+id/import_music"
+                style="@style/Gimmy.PillButton" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:text="@string/import_label"/>
         </LinearLayout>
-    </FrameLayout>
-    <LinearLayout android:id="@+id/mini" android:layout_width="match_parent" android:layout_height="64dp"
-        android:layout_marginHorizontal="8dp" android:layout_marginBottom="8dp"
-        android:background="@drawable/card_raised" android:elevation="8dp" android:gravity="center_vertical"
-        android:paddingStart="8dp" android:paddingEnd="4dp" android:visibility="gone">
-        <com.google.android.material.imageview.ShapeableImageView android:id="@+id/mini_art"
-            android:layout_width="48dp" android:layout_height="48dp" android:scaleType="centerCrop"
-            android:importantForAccessibility="no" app:shapeAppearanceOverlay="@style/ShapeAppearance.Gimmy.Art.Small"/>
-        <TextView android:id="@+id/mini_title" android:layout_width="0dp" android:layout_height="match_parent"
-            android:layout_weight="1" android:layout_marginStart="12dp" android:gravity="center_vertical"
-            android:maxLines="1" android:ellipsize="end" android:textAppearance="@style/TextAppearance.Gimmy.BodyBold"/>
-        <com.google.android.material.button.MaterialButton android:id="@+id/mini_play"
-            style="@style/Gimmy.IconButton" android:layout_width="48dp" android:layout_height="48dp"
-            app:icon="@drawable/ic_play" android:contentDescription="@string/play"/>
-        <com.google.android.material.button.MaterialButton android:id="@+id/mini_next"
-            style="@style/Gimmy.IconButton" android:layout_width="48dp" android:layout_height="48dp"
-            app:icon="@drawable/ic_next" android:contentDescription="@string/next"/>
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <LinearLayout android:id="@+id/page" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:orientation="vertical">
+            <TextView android:id="@+id/heading" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="8dp" android:textAppearance="@style/TextAppearance.Gimmy.Title"/>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:paddingHorizontal="16dp" android:paddingBottom="8dp" android:gravity="center_vertical">
+                <TextView android:id="@+id/count" android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_weight="1" android:layout_marginEnd="8dp"
+                    android:textAppearance="@style/TextAppearance.Gimmy.Caption"/>
+                <com.google.android.material.button.MaterialButton android:id="@+id/browse"
+                    style="@style/Gimmy.OutlinedButton" android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" android:text="@string/browse"/>
+                <com.google.android.material.button.MaterialButton android:id="@+id/play_all"
+                    style="@style/Gimmy.PlayButton" android:layout_width="56dp" android:layout_height="56dp"
+                    android:layout_marginStart="8dp" app:icon="@drawable/ic_play"
+                    android:contentDescription="@string/play_all"/>
+            </LinearLayout>
+            <EditText android:id="@+id/search" style="@style/Gimmy.Input"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp" android:layout_marginBottom="8dp"
+                android:paddingStart="16dp" android:paddingEnd="20dp" android:drawableStart="@drawable/ic_search" android:drawablePadding="12dp"
+                android:drawableTint="?attr/colorOnSurfaceVariant" android:hint="@string/search_songs_artists_and_albums"
+                android:importantForAutofill="no" android:inputType="text" android:maxLines="1" android:visibility="gone"/>
+            <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+                <androidx.recyclerview.widget.RecyclerView android:id="@+id/tracks" android:layout_width="match_parent"
+                    android:layout_height="match_parent" android:clipToPadding="false" android:paddingHorizontal="8dp"
+                    android:paddingBottom="8dp"/>
+                <LinearLayout android:id="@+id/empty" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_gravity="center" android:padding="24dp" android:gravity="center" android:orientation="vertical">
+                    <com.google.android.material.imageview.ShapeableImageView android:layout_width="96dp"
+                        android:layout_height="96dp" android:src="@drawable/art_placeholder"
+                        android:importantForAccessibility="no" app:shapeAppearanceOverlay="@style/ShapeAppearance.Gimmy.Art"/>
+                    <TextView android:id="@+id/empty_text" android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" android:layout_marginTop="16dp" android:gravity="center"
+                        android:textAppearance="@style/TextAppearance.Gimmy.BodyMuted"/>
+                    <com.google.android.material.button.MaterialButton android:id="@+id/empty_action"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"/>
+                </LinearLayout>
+            </FrameLayout>
+        </LinearLayout>
+        <com.google.android.material.progressindicator.CircularProgressIndicator android:id="@+id/page_loading"
+            android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center"
+            android:indeterminate="true" android:contentDescription="@string/loading" android:visibility="gone"/>
+        </FrameLayout>
+        <LinearLayout android:id="@+id/mini" android:layout_width="match_parent" android:layout_height="64dp"
+            android:layout_marginHorizontal="8dp" android:layout_marginBottom="8dp"
+            android:background="@drawable/card_raised" android:elevation="8dp" android:gravity="center_vertical"
+            android:paddingStart="8dp" android:paddingEnd="4dp" android:visibility="gone">
+            <com.google.android.material.imageview.ShapeableImageView android:id="@+id/mini_art"
+                android:layout_width="48dp" android:layout_height="48dp" android:scaleType="centerCrop"
+                android:importantForAccessibility="no" app:shapeAppearanceOverlay="@style/ShapeAppearance.Gimmy.Art.Small"/>
+            <TextView android:id="@+id/mini_title" android:layout_width="0dp" android:layout_height="match_parent"
+                android:layout_weight="1" android:layout_marginStart="12dp" android:gravity="center_vertical"
+                android:maxLines="1" android:ellipsize="end" android:textAppearance="@style/TextAppearance.Gimmy.BodyBold"/>
+            <com.google.android.material.button.MaterialButton android:id="@+id/mini_play"
+                style="@style/Gimmy.IconButton" android:layout_width="48dp" android:layout_height="48dp"
+                app:icon="@drawable/play_pause" android:contentDescription="@string/play"/>
+            <com.google.android.material.button.MaterialButton android:id="@+id/mini_next"
+                style="@style/Gimmy.IconButton" android:layout_width="48dp" android:layout_height="48dp"
+                app:icon="@drawable/ic_next" android:contentDescription="@string/next"/>
+        </LinearLayout>
+        <com.google.android.material.bottomnavigation.BottomNavigationView android:id="@+id/navigation"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:background="?attr/colorSurface" app:elevation="0dp" app:labelVisibilityMode="labeled"
+            app:menu="@menu/navigation"/>
     </LinearLayout>
-    <com.google.android.material.bottomnavigation.BottomNavigationView android:id="@+id/navigation"
-        android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:background="?attr/colorSurface" app:elevation="0dp" app:labelVisibilityMode="labeled"
-        app:menu="@menu/navigation"/>
-</LinearLayout>
+</androidx.drawerlayout.widget.DrawerLayout>

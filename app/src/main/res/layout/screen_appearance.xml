@@ -1,0 +1,42 @@
+<!-- Saved choices set these controls. Restoring old view state would undo a choice after the redraw. -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <LinearLayout style="@style/Gimmy.Card" android:orientation="horizontal" android:padding="16dp"
+        android:gravity="center_vertical">
+        <com.google.android.material.button.MaterialButton android:id="@+id/preview_play" style="@style/Gimmy.PlayButton"
+            android:layout_width="56dp" android:layout_height="56dp" app:icon="@drawable/ic_play" android:clickable="false"
+            android:focusable="false" android:importantForAccessibility="no"/>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:layout_marginStart="16dp" android:orientation="vertical">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/preview" android:textAppearance="@style/TextAppearance.Gimmy.Caption"/>
+            <TextView android:id="@+id/preview_name" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:accessibilityLiveRegion="polite" android:textAppearance="@style/TextAppearance.Gimmy.Feature"/>
+            <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/preview_progress"
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp"
+                android:progress="60" android:importantForAccessibility="no"/>
+        </LinearLayout>
+    </LinearLayout>
+    <TextView style="@style/Gimmy.Section" android:text="@string/mode"/>
+    <RadioGroup android:id="@+id/modes" android:saveEnabled="false" style="@style/Gimmy.Card" android:paddingHorizontal="12dp">
+        <com.google.android.material.radiobutton.MaterialRadioButton android:id="@+id/mode_system" android:saveEnabled="false"
+            style="@style/Gimmy.Radio" android:text="@string/mode_system"/>
+        <com.google.android.material.radiobutton.MaterialRadioButton android:id="@+id/mode_light" android:saveEnabled="false"
+            style="@style/Gimmy.Radio" android:text="@string/mode_light"/>
+        <com.google.android.material.radiobutton.MaterialRadioButton android:id="@+id/mode_dark" android:saveEnabled="false"
+            style="@style/Gimmy.Radio" android:text="@string/mode_dark"/>
+        <com.google.android.material.radiobutton.MaterialRadioButton android:id="@+id/mode_black" android:saveEnabled="false"
+            style="@style/Gimmy.Radio" android:text="@string/mode_black"/>
+    </RadioGroup>
+    <TextView style="@style/Gimmy.Section" android:text="@string/accent_colour"/>
+    <GridLayout android:id="@+id/swatches" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:columnCount="6" android:useDefaultMargins="false"/>
+    <TextView style="@style/Gimmy.Section" android:text="@string/custom_colour"/>
+    <LinearLayout style="@style/Gimmy.Card" android:padding="16dp">
+        <SeekBar android:id="@+id/hue" android:saveEnabled="false" android:layout_width="match_parent" android:layout_height="48dp"
+            android:max="35" android:maxHeight="12dp" android:minHeight="12dp" android:splitTrack="false"
+            android:contentDescription="@string/hue"/>
+        <com.google.android.material.switchmaterial.SwitchMaterial android:id="@+id/soft" android:saveEnabled="false"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp"
+            android:text="@string/softer_colour" android:textAppearance="@style/TextAppearance.Gimmy"/>
+    </LinearLayout>
+</merge>

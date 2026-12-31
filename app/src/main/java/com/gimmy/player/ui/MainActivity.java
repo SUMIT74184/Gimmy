@@ -1,10 +1,7 @@
 package com.gimmy.player.ui;
 
-import android.Manifest;
 import android.content.ComponentName;
-import android.content.pm.PackageManager;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -15,14 +12,15 @@ import android.widget.SeekBar;
 import android.widget.TextView;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
+import androidx.core.view.OneShotPreDrawListener;
 import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsAnimationCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.media3.common.C;
 import androidx.media3.common.MediaItem;
@@ -35,8 +33,12 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.gimmy.player.R;
 import com.gimmy.player.data.LibraryDatabase.Playlist;
+import com.gimmy.player.account.Account;
+import com.gimmy.player.data.LibraryRepository;
 import com.gimmy.player.data.Track;
 import com.gimmy.player.playback.PlaybackService;
+import com.gimmy.player.storage.CompressionWorker;
+import com.gimmy.player.sync.SyncWorker;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -51,7 +53,7 @@ import java.util.TreeSet;
 import java.util.concurrent.ExecutionException;
 
 @UnstableApi
-public final class MainActivity extends AppCompatActivity {
+public final class MainActivity extends ScreenActivity {
     private LibraryViewModel library;
     private TracksAdapter tracks;
     private int page = R.id.nav_home;
@@ -67,16 +69,31 @@ public final class MainActivity extends AppCompatActivity {
     private Uri displayedArt;
     private boolean scrubbing;
     private int queueRevision;
+    private View pageView;
+    private RecyclerView trackList;
+    private RecyclerView.ItemAnimator rowAnimator;
+    /** True from opening a page until its tracks are on screen. The first page starts hidden. */
+    private boolean turningPage = true;
+    private boolean pageHidden = true;
+    private boolean pageOpened;
+    private List<Track> arrived;
+    private Sidebar sidebar;
+    private boolean firstFrameDrawn;
+    /** How long a page can take before a spinner appears. Most pages open sooner and never show it. */
+    private static final int SLOW = 400;
+    private final Runnable slowPage = () -> Motion.show(findViewById(R.id.page_loading), true, true);
     private final java.util.concurrent.ExecutorService preparation =
             java.util.concurrent.Executors.newSingleThreadExecutor();
 
     @Override protected void onDestroy() {
         preparation.shutdownNow();
+        handler.removeCallbacks(slowPage);
         super.onDestroy();
     }
 
     @Override protected void onSaveInstanceState(Bundle state) {
         super.onSaveInstanceState(state);
+        if (library == null) return;
         state.putInt("page", page);
         state.putLong("playlist", playlistId);
         state.putString("playlist_name", playlistName);
@@ -102,7 +119,7 @@ public final class MainActivity extends AppCompatActivity {
     private final ActivityResultLauncher<String> musicAccess = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(), granted -> {
                 library.repository.scan(granted);
-                renderLibrary(tracks.getCurrentList());
+                if (!turningPage) renderLibrary(tracks.getCurrentList());
             });
     private final ActivityResultLauncher<String[]> files = registerForActivityResult(
             new ActivityResultContracts.OpenMultipleDocuments(),
@@ -113,33 +130,41 @@ public final class MainActivity extends AppCompatActivity {
             });
 
     @Override protected void onCreate(Bundle savedInstanceState) {
-        int theme = Appearance.saved(this);
-        getDelegate().setLocalNightMode(switch (theme) {
-            case 1 -> AppCompatDelegate.MODE_NIGHT_NO;
-            case 2, 3 -> AppCompatDelegate.MODE_NIGHT_YES;
-            default -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM;
-        });
-        setTheme(theme == 3 ? R.style.Theme_Gimmy_Black : R.style.Theme_Gimmy);
         super.onCreate(savedInstanceState);
-        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        if (Account.needsSignIn(this)) {
+            startActivity(new android.content.Intent(this, SignInActivity.class));
+            finish();
+            return;
+        }
         setContentView(R.layout.activity_main);
         View root = findViewById(R.id.root);
-        ViewCompat.setOnApplyWindowInsetsListener(root, (view, insets) -> {
+        DrawerLayout drawer = findViewById(R.id.drawer);
+        Appearance.edgeToEdge(getWindow(), drawer);
+        sidebar = new Sidebar(this, drawer, () -> {
+            if (hasMusicAccess()) library.repository.scan(true);
+            else musicAccess.launch(LibraryRepository.musicPermission());
+        });
+        ViewCompat.setOnApplyWindowInsetsListener(drawer, (view, insets) -> {
             Insets safe = insets.getInsets(WindowInsetsCompat.Type.systemBars()
                     | WindowInsetsCompat.Type.displayCutout());
             int bottom = Math.max(safe.bottom, insets.getInsets(WindowInsetsCompat.Type.ime()).bottom);
-            view.setPadding(safe.left, safe.top, safe.right, bottom);
+            root.setPadding(safe.left, safe.top, safe.right, bottom);
+            sidebar.inset(safe);
             return WindowInsetsCompat.CONSUMED;
         });
-        boolean night = (getResources().getConfiguration().uiMode & 48) == 32;
-        WindowCompat.getInsetsController(getWindow(), root).setAppearanceLightStatusBars(!night);
-        WindowCompat.getInsetsController(getWindow(), root).setAppearanceLightNavigationBars(!night);
+        followKeyboard(drawer, root);
 
         library = new ViewModelProvider(this).get(LibraryViewModel.class);
         tracks = new TracksAdapter(this::playFrom, this::trackOptions);
-        RecyclerView list = findViewById(R.id.tracks);
-        list.setLayoutManager(new LinearLayoutManager(this));
-        list.setAdapter(tracks);
+        pageView = findViewById(R.id.page);
+        pageView.setAlpha(0f);
+        trackList = findViewById(R.id.tracks);
+        trackList.setLayoutManager(new LinearLayoutManager(this));
+        trackList.setAdapter(tracks);
+        trackList.setHasFixedSize(true);
+        // Keeps a screenful of rows for reuse when a page replaces every track at once.
+        trackList.getRecycledViewPool().setMaxRecycledViews(0, 16);
+        rowAnimator = trackList.getItemAnimator();
         search = findViewById(R.id.search);
         search.addTextChangedListener(new android.text.TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
@@ -147,7 +172,7 @@ public final class MainActivity extends AppCompatActivity {
             @Override public void afterTextChanged(android.text.Editable value) {}
         });
         findViewById(R.id.import_music).setOnClickListener(view -> importMusic());
-        findViewById(R.id.options).setOnClickListener(view -> showOptions());
+        findViewById(R.id.menu).setOnClickListener(view -> sidebar.open());
         findViewById(R.id.browse).setOnClickListener(view -> {
             if (page == R.id.nav_playlists) choosePlaylist();
             else browse();
@@ -160,6 +185,14 @@ public final class MainActivity extends AppCompatActivity {
             if (player != null) player.seekToNextMediaItem();
         });
         BottomNavigationView navigation = findViewById(R.id.navigation);
+        if (savedInstanceState != null) {
+            page = savedInstanceState.getInt("page", R.id.nav_library);
+            navigation.setSelectedItemId(page);
+            playlistId = savedInstanceState.getLong("playlist");
+            playlistName = savedInstanceState.getString("playlist_name", "");
+            group = savedInstanceState.getString("group", "");
+            groupValue = savedInstanceState.getString("group_value", "");
+        }
         navigation.setOnItemSelectedListener(item -> {
             page = item.getItemId();
             group = "";
@@ -168,38 +201,58 @@ public final class MainActivity extends AppCompatActivity {
                 getSystemService(InputMethodManager.class).hideSoftInputFromWindow(search.getWindowToken(), 0);
                 search.clearFocus();
             }
-            select();
+            openPage();
             return true;
         });
-        if (savedInstanceState != null) {
-            navigation.setSelectedItemId(savedInstanceState.getInt("page", R.id.nav_library));
-            playlistId = savedInstanceState.getLong("playlist");
-            playlistName = savedInstanceState.getString("playlist_name", "");
-            group = savedInstanceState.getString("group", "");
-            groupValue = savedInstanceState.getString("group_value", "");
-        }
         library.visible.observe(this, items -> {
             List<Track> displayed = page == R.id.nav_playlists && playlistId == 0
                     ? Collections.emptyList() : items;
-            tracks.submitList(displayed);
-            renderLibrary(displayed);
+            arrived = displayed;
+            if (!turningPage || pageHidden) showArrived();
+            // Tells Android that the library is usable, which the startup benchmark measures.
+            reportFullyDrawn();
         });
         library.playlists.observe(this, items -> {
             if (playlistId != 0 && items.stream().noneMatch(item -> item.id == playlistId)) {
                 playlistId = 0;
                 playlistName = "";
-                if (page == R.id.nav_playlists) select();
+                if (page == R.id.nav_playlists) openPage();
             }
         });
         library.repository.status.observe(this, status -> {
-            if (status != null) message(status);
+            if (status == null) return;
+            message(status);
+            // Shown once, so it does not come back when the screen is recreated.
+            library.repository.status.setValue(null);
         });
         select();
+        handler.postDelayed(slowPage, SLOW);
+        OneShotPreDrawListener.add(root, () -> handler.post(this::afterFirstFrame));
+    }
+
+    /** Work the first frame does not need: the player connection, the sidebar and unfinished compression. */
+    private void afterFirstFrame() {
+        if (isDestroyed()) return;
+        firstFrameDrawn = true;
+        if (getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) connectPlayer();
+        android.content.Context app = getApplicationContext();
+        preparation.execute(() -> {
+            Profile.load(app);
+            runOnUiThread(() -> { if (!isDestroyed()) sidebar.prepare(); });
+            CompressionWorker.resume(app);
+            SyncWorker.opened(app);
+        });
     }
 
     @Override protected void onStart() {
         super.onStart();
-        library.repository.scan(hasMusicAccess());
+        library.repository.scanIfChanged(hasMusicAccess());
+        sidebar.update();
+        if (firstFrameDrawn) connectPlayer();
+    }
+
+    private void connectPlayer() {
+        if (connection != null) return;
         SessionToken token = new SessionToken(this, new ComponentName(this, PlaybackService.class));
         ListenableFuture<MediaController> pending = new MediaController.Builder(this, token).buildAsync();
         connection = pending;
@@ -228,14 +281,67 @@ public final class MainActivity extends AppCompatActivity {
         super.onStop();
     }
 
+    /** Keeps the mini-player and navigation bar moving with the keyboard instead of jumping to its final height. */
+    private void followKeyboard(View receiver, View root) {
+        View[] bars = {findViewById(R.id.mini), findViewById(R.id.navigation)};
+        ViewCompat.setWindowInsetsAnimationCallback(receiver, new WindowInsetsAnimationCompat.Callback(
+                WindowInsetsAnimationCompat.Callback.DISPATCH_MODE_STOP) {
+            @NonNull @Override public WindowInsetsCompat onProgress(@NonNull WindowInsetsCompat insets,
+                    @NonNull List<WindowInsetsAnimationCompat> running) {
+                int bottom = Math.max(insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom,
+                        insets.getInsets(WindowInsetsCompat.Type.ime()).bottom);
+                for (View bar : bars) bar.setTranslationY(root.getPaddingBottom() - bottom);
+                return insets;
+            }
+
+            @Override public void onEnd(@NonNull WindowInsetsAnimationCompat animation) {
+                for (View bar : bars) bar.setTranslationY(0f);
+            }
+        });
+    }
+
+    /** Fades the current page out. The new one fades in when its tracks are ready. */
+    private void openPage() {
+        pageOpened = true;
+        arrived = null;
+        select();
+        if (turningPage) return;
+        turningPage = true;
+        handler.postDelayed(slowPage, SLOW);
+        Motion.out(pageView, () -> {
+            pageHidden = true;
+            if (arrived != null) showArrived();
+        });
+    }
+
+    private void showArrived() {
+        List<Track> items = arrived;
+        handler.removeCallbacks(slowPage);
+        Motion.show(findViewById(R.id.page_loading), false, true);
+        if (!turningPage) {
+            tracks.submitList(items);
+            renderLibrary(items);
+            return;
+        }
+        // Clearing first swaps the whole page at once instead of animating between unrelated lists.
+        trackList.setItemAnimator(null);
+        tracks.submitList(null);
+        tracks.submitList(items);
+        if (pageOpened) trackList.scrollToPosition(0);
+        renderLibrary(items);
+        turningPage = false;
+        pageHidden = false;
+        OneShotPreDrawListener.add(trackList, () -> trackList.setItemAnimator(rowAnimator));
+        Motion.arrive(pageView);
+    }
+
     private void select() {
-        search.setVisibility(page == R.id.nav_search ? View.VISIBLE : View.GONE);
         library.select(page == R.id.nav_search ? search.getText().toString() : "", page == R.id.nav_home ? "Recently played" : group, groupValue,
                 page == R.id.nav_playlists ? playlistId : 0, page == R.id.nav_favourites);
-        renderLibrary(Collections.emptyList());
     }
 
     private void renderLibrary(List<Track> items) {
+        search.setVisibility(page == R.id.nav_search ? View.VISIBLE : View.GONE);
         String title = "Your library";
         String empty = hasMusicAccess() ? "No songs here yet." : "Find music on this device or import your own files.";
         TextView action = findViewById(R.id.empty_action);
@@ -243,7 +349,7 @@ public final class MainActivity extends AppCompatActivity {
         action.setText(hasMusicAccess() ? "Import music" : "Find device music");
         action.setOnClickListener(view -> {
             if (hasMusicAccess()) importMusic();
-            else musicAccess.launch(permission());
+            else musicAccess.launch(LibraryRepository.musicPermission());
         });
         if (page == R.id.nav_home) {
             title = "Recently played";
@@ -274,17 +380,12 @@ public final class MainActivity extends AppCompatActivity {
         browse.setText(page == R.id.nav_playlists ? "Choose" : "Browse");
         browse.setVisibility(page == R.id.nav_library || page == R.id.nav_playlists ? View.VISIBLE : View.GONE);
         findViewById(R.id.play_all).setEnabled(!items.isEmpty());
-        findViewById(R.id.empty).setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
+        Motion.show(findViewById(R.id.empty), items.isEmpty(), !turningPage);
         ((TextView) findViewById(R.id.empty_text)).setText(empty);
     }
 
-    private String permission() {
-        return Build.VERSION.SDK_INT >= 33 ? Manifest.permission.READ_MEDIA_AUDIO
-                : Manifest.permission.READ_EXTERNAL_STORAGE;
-    }
-
     private boolean hasMusicAccess() {
-        return ContextCompat.checkSelfPermission(this, permission()) == PackageManager.PERMISSION_GRANTED;
+        return LibraryRepository.hasMusicAccess(this);
     }
 
     private void importMusic() {
@@ -301,14 +402,14 @@ public final class MainActivity extends AppCompatActivity {
             if (choice == 0) {
                 group = "";
                 groupValue = "";
-                select();
+                openPage();
                 return;
             }
             String field = fields[choice];
             if (LibraryViewModel.usesHistory(field)) {
                 group = field;
                 groupValue = field;
-                select();
+                openPage();
                 return;
             }
             List<Track> device = library.repository.scanned.getValue();
@@ -326,61 +427,16 @@ public final class MainActivity extends AppCompatActivity {
                     new MaterialAlertDialogBuilder(this).setTitle(field).setItems(choices, (picker, index) -> {
                         group = field;
                         groupValue = choices[index];
-                        select();
+                        openPage();
                     }).show();
                 });
             });
         }).show();
     }
 
-    private void showOptions() {
-        String[] options = {"Refresh device library", "Appearance", "Storage & compression", "About Gimmy"};
-        new MaterialAlertDialogBuilder(this).setTitle("Options").setItems(options, (dialog, index) -> {
-            if (index == 0) {
-                if (hasMusicAccess()) library.repository.scan(true);
-                else musicAccess.launch(permission());
-            } else if (index == 1) {
-                new MaterialAlertDialogBuilder(this).setTitle("Appearance")
-                        .setSingleChoiceItems(new String[]{"System", "Light", "Dark", "AMOLED black"},
-                                Appearance.saved(this), (picker, theme) -> {
-                                    getSharedPreferences("appearance", MODE_PRIVATE).edit().putInt("theme", theme).apply();
-                                    picker.dismiss();
-                                    recreate();
-                                }).show();
-
-            } else if (index == 2) {
-                startActivity(new android.content.Intent(this,StorageActivity.class));
-            } else {
-                new MaterialAlertDialogBuilder(this).setTitle("Gimmy")
-                        .setMessage("An offline player for music you own or have permission to use.\n\n"
-                                + "Built with AndroidX Media3 and Room, Material Components, and Glide.")
-                        .setNeutralButton("Licences", (d, w) -> showLicences())
-                        .setPositiveButton(android.R.string.ok, null).show();
-            }
-        }).show();
-    }
-
     private List<Playlist> playlists() {
         List<Playlist> items = library.playlists.getValue();
         return items == null ? Collections.emptyList() : items;
-    }
-
-    private void showLicences() {
-        String[] names = {"AndroidX, Material Components and Guava · Apache 2.0", "Glide and bundled components"};
-        new MaterialAlertDialogBuilder(this).setTitle("Open-source licences").setItems(names, (d, index) -> {
-            String file = index == 0 ? "Apache-2.0.txt" : "Glide.txt";
-            java.util.concurrent.CompletableFuture.supplyAsync(() -> {
-                try (java.io.BufferedReader source = new java.io.BufferedReader(new java.io.InputStreamReader(
-                        getAssets().open("notices/" + file), java.nio.charset.StandardCharsets.UTF_8))) {
-                    return source.lines().collect(java.util.stream.Collectors.joining("\n"));
-                } catch (java.io.IOException unavailable) {
-                    return "Licence text unavailable.";
-                }
-            }).thenAccept(text -> runOnUiThread(() -> {
-                if (!isFinishing() && !isDestroyed()) new MaterialAlertDialogBuilder(this)
-                        .setTitle(names[index]).setMessage(text).setPositiveButton("Close",null).show();
-            }));
-        }).show();
     }
 
     private void choosePlaylist() {
@@ -400,7 +456,7 @@ public final class MainActivity extends AppCompatActivity {
         else dialog.setItems(names, (d, w) -> {
             playlistId = available.get(w).id;
             playlistName = available.get(w).name;
-            select();
+            openPage();
         });
         dialog.show();
     }
@@ -458,6 +514,7 @@ public final class MainActivity extends AppCompatActivity {
     }
 
     private void playFrom(int index) {
+        if (turningPage) return;
         if (player == null) {
             message("Playback is connecting. Try again.");
             return;
@@ -488,7 +545,7 @@ public final class MainActivity extends AppCompatActivity {
     }
 
     private void showPlayer() {
-        if (player == null || player.getCurrentMediaItem() == null) return;
+        if (player == null || player.getCurrentMediaItem() == null || nowPlaying != null) return;
         playerPanel = getLayoutInflater().inflate(R.layout.now_playing, null);
         // The dialog limits this to its own height, so the panel fills the screen and still scrolls when it is taller.
         playerPanel.setMinimumHeight(getResources().getDisplayMetrics().heightPixels);
@@ -513,7 +570,7 @@ public final class MainActivity extends AppCompatActivity {
             @Override public void onStartTrackingTouch(SeekBar bar) { scrubbing = true; }
             @Override public void onStopTrackingTouch(SeekBar bar) {
                 scrubbing = false;
-                if (player != null) player.seekTo(bar.getProgress() * 1000L);
+                if (player != null) player.seekTo(bar.getProgress());
             }
         });
         nowPlaying = new MaterialAlertDialogBuilder(this, R.style.ThemeOverlay_Gimmy_Player)
@@ -562,11 +619,11 @@ public final class MainActivity extends AppCompatActivity {
 
     private void renderPlayer() {
         boolean hasTrack = player != null && player.getCurrentMediaItem() != null;
-        findViewById(R.id.mini).setVisibility(hasTrack ? View.VISIBLE : View.GONE);
+        Motion.show(findViewById(R.id.mini), hasTrack, true);
         if (!hasTrack) return;
         CharSequence title = player.getMediaMetadata().title;
         Uri art = player.getMediaMetadata().artworkUri;
-        ((TextView) findViewById(R.id.mini_title)).setText(title);
+        Motion.text(findViewById(R.id.mini_title), title);
         boolean playing = player.getPlayWhenReady();
         renderPlayButton(findViewById(R.id.mini_play), playing);
         if (!Objects.equals(art, displayedArt) || findViewById(R.id.mini_art).getTag(R.id.mini_art) == null) {
@@ -577,8 +634,8 @@ public final class MainActivity extends AppCompatActivity {
             displayedArt = art;
         }
         if (playerPanel == null) return;
-        ((TextView) playerPanel.findViewById(R.id.player_title)).setText(title);
-        ((TextView) playerPanel.findViewById(R.id.player_artist)).setText(player.getMediaMetadata().artist);
+        Motion.text(playerPanel.findViewById(R.id.player_title), title);
+        Motion.text(playerPanel.findViewById(R.id.player_artist), player.getMediaMetadata().artist);
         renderPlayButton(playerPanel.findViewById(R.id.play), playing);
         View shuffle = playerPanel.findViewById(R.id.shuffle);
         shuffle.setActivated(player.getShuffleModeEnabled());
@@ -593,7 +650,7 @@ public final class MainActivity extends AppCompatActivity {
     }
 
     private static void renderPlayButton(MaterialButton button, boolean playing) {
-        button.setIconResource(playing ? R.drawable.ic_pause : R.drawable.ic_play);
+        button.setActivated(playing);
         button.setContentDescription(playing ? "Pause" : "Play");
     }
 
@@ -602,8 +659,8 @@ public final class MainActivity extends AppCompatActivity {
         SeekBar seek = playerPanel.findViewById(R.id.seek);
         long duration = player.getDuration();
         seek.setEnabled(duration != C.TIME_UNSET && player.isCurrentMediaItemSeekable());
-        seek.setMax((int) Math.max(0, duration / 1000));
-        seek.setProgress((int) Math.max(0, player.getCurrentPosition() / 1000));
+        seek.setMax((int) Math.max(0, duration));
+        seek.setProgress((int) Math.max(0, player.getCurrentPosition()), true);
         ((TextView) playerPanel.findViewById(R.id.time)).setText(
                 TracksAdapter.time(player.getCurrentPosition()) + " / " + TracksAdapter.time(duration));
     }

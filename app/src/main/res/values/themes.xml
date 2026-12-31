@@ -96,7 +96,7 @@
         <item name="cornerSize">0dp</item>
     </style>
 
-    <!-- Buttons: green for primary actions and playback, achromatic for everything else. -->
+    <!-- Buttons: the accent for primary actions and playback, achromatic for everything else. -->
     <style name="Gimmy.Button" parent="Widget.Material3.Button">
         <item name="android:minHeight">48dp</item>
         <item name="android:textAppearance">@style/TextAppearance.Gimmy.Button</item>
@@ -127,6 +127,7 @@
         <item name="android:paddingRight">8dp</item>
         <item name="iconSize">24dp</item>
         <item name="iconGravity">textStart</item>
+        <item name="android:stateListAnimator">@animator/press</item>
         <item name="materialThemeOverlay">@style/ThemeOverlay.Gimmy.Button.Neutral</item>
     </style>
     <style name="Gimmy.IconButton.Toggle">
@@ -138,6 +139,7 @@
         <item name="android:paddingRight">8dp</item>
         <item name="iconSize">24dp</item>
         <item name="iconGravity">textStart</item>
+        <item name="android:stateListAnimator">@animator/press</item>
     </style>
     <style name="ThemeOverlay.Gimmy.Button.Neutral" parent="">
         <item name="colorOnContainer">?attr/colorOnSurface</item>
@@ -162,6 +164,12 @@
     <style name="ThemeOverlay.Gimmy.Player" parent="ThemeOverlay.Gimmy.Dialog">
         <item name="alertDialogStyle">@style/Gimmy.Dialog.Player</item>
         <item name="android:dialogCornerRadius" tools:targetApi="28">0dp</item>
+        <item name="android:windowAnimationStyle">@style/Animation.Gimmy.Player</item>
+    </style>
+    <!-- The full-screen player rises from the mini-player and drops back down. -->
+    <style name="Animation.Gimmy.Player" parent="android:Animation">
+        <item name="android:windowEnterAnimation">@anim/player_enter</item>
+        <item name="android:windowExitAnimation">@anim/player_exit</item>
     </style>
     <style name="Gimmy.Dialog" parent="MaterialAlertDialog.Material3">
         <item name="shapeAppearance">@style/ShapeAppearance.Gimmy.Dialog</item>
@@ -218,5 +226,37 @@
         <item name="trackColor">?attr/colorOutlineVariant</item>
         <item name="indicatorTrackGapSize">0dp</item>
         <item name="trackStopIndicatorSize">0dp</item>
+    </style>
+
+    <!-- Sidebar and settings screens -->
+    <style name="Gimmy.Sidebar" parent="Widget.Material3.NavigationView">
+        <item name="android:background">?attr/colorSurfaceContainerLow</item>
+        <item name="android:maxWidth">320dp</item>
+        <item name="itemIconTint">?attr/colorOnSurfaceVariant</item>
+        <item name="itemTextColor">?attr/colorOnSurface</item>
+        <item name="itemTextAppearance">@style/TextAppearance.Gimmy</item>
+        <item name="itemShapeAppearance">@style/ShapeAppearance.Gimmy.Dialog</item>
+        <item name="itemMaxLines">2</item>
+    </style>
+    <style name="Gimmy.Section" parent="Widget.AppCompat.TextView">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">24dp</item>
+        <item name="android:accessibilityHeading" tools:targetApi="28">true</item>
+        <item name="android:textAppearance">@style/TextAppearance.Gimmy.Feature</item>
+    </style>
+    <style name="Gimmy.Card" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:background">@drawable/card</item>
+        <item name="android:orientation">vertical</item>
+    </style>
+    <style name="Gimmy.Radio" parent="Widget.Material3.CompoundButton.RadioButton">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Gimmy</item>
     </style>
 </resources>

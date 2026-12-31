@@ -35,7 +35,11 @@ jobs:
       - uses: android-actions/setup-android@v4
       - run: sdkmanager 'platforms;android-36' 'build-tools;35.0.0'
       - uses: gradle/actions/setup-gradle@v4
+      # The publishable key is meant to be public, so these are repository variables instead of secrets.
       - run: ./gradlew :app:testReleaseUnitTest :app:lintRelease :app:assembleRelease
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
       - run: python3 scripts/check-distribution.py --tracked-files app/build/outputs/apk/release/app-release-unsigned.apk
       - name: Sign and verify APK
         env:

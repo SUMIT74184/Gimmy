@@ -1,0 +1,18 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/screen_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:clipToPadding="false">
+    <LinearLayout android:id="@+id/screen_content" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:paddingHorizontal="16dp" android:paddingTop="8dp" android:paddingBottom="16dp"
+        android:orientation="vertical">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginStart="-8dp" android:minHeight="48dp" android:gravity="center_vertical">
+            <com.google.android.material.button.MaterialButton android:id="@+id/screen_back"
+                style="@style/Gimmy.IconButton" android:layout_width="48dp" android:layout_height="48dp"
+                app:icon="@drawable/ic_back" android:contentDescription="@string/back"/>
+            <TextView android:id="@+id/screen_title" android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:layout_marginStart="8dp"
+                android:textAppearance="@style/TextAppearance.Gimmy.Title"/>
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

@@ -4,7 +4,35 @@ Gimmy has one application module and a separate startup benchmark module. The ap
 
 - The library repository queries MediaStore and indexes user-selected Storage Access Framework documents on a worker. Room stores imported document references, favourites and playlists. Indexed MediaStore tracks are rebuilt from the system rather than copied to the database. The library ViewModel combines these sources and filters the list before it reaches the RecyclerView.
 - A MediaSessionService owns ExoPlayer independently of the activity. The activity uses a MediaController for transport and queue commands. Media3 provides media notifications, headset controls and audio focus integration. The service checkpoints the current content URI, title, artist and position on playback transitions and every 30 seconds during playback. Recovery restores the track paused.
-- Library files stay with their original provider. The app stores document grants and metadata locally and has no Internet permission. Providers can expose remotely stored documents, whose availability is controlled by the provider.
+- Library files stay with their original provider. The app stores document grants and metadata locally and uses the Internet only for sign-in and library sync. Providers can expose remotely stored documents, whose availability is controlled by the provider.
+
+## Launch
+
+Work is kept out of the way of the first frame.
+
+- `GimmyApp` sets the saved light or dark mode before any screen exists. Setting it inside an activity makes AppCompat create that activity twice when the phone and the app disagree.
+- `MainActivity` connects to the playback service, builds the sidebar and resumes unfinished compression after the first frame is drawn.
+- WorkManager starts on demand through `GimmyApp` instead of with every launch.
+- On Android 11 and later, returning to the app rescans device music only when MediaStore reports a change.
+- `app/src/main/baselineProfiles` lists the code used at launch and on the main screens. Release builds ship it so Android can compile that code at install time.
+- Debug builds log main thread disk access and leaked screens under the StrictMode tag.
+
+## Screens and appearance
+
+Every screen extends `ScreenActivity`, which applies the saved mode and accent and redraws a background screen when they change. The sidebar opens Account, Manage account, Settings, Appearance and Storage. The profile photo stays in app-private storage. The name is part of the account when someone is signed in.
+
+## Accounts and sync
+
+The `account` package handles sign-in and the `sync` package keeps the library in step. Both call a Supabase project over HTTPS with the platform's own HTTP client. The database is defined in `supabase/migrations`, and [supabase/README.md](supabase/README.md) explains the setup. A build without a project skips all of this.
+
+- `MainActivity` opens `SignInActivity` when nobody is signed in. After that, the app opens and plays music without a connection.
+- Google sign-in and emailed links use PKCE: the browser returns a one-time code to `com.gimmy.player://auth`, and only the phone that asked can exchange it. Google opens in the browser because it blocks sign-in from web views.
+- The session is encrypted with a key in the Android Keystore. Access tokens are renewed when they expire. Being offline never signs anyone out. A refusal from the server does, and the library stays on the phone until someone signs in.
+- Songs have different addresses on every phone, so sync names them by title, artist and length. Lengths within two seconds of each other count as the same song.
+- `LibraryMerge` compares the phone, the account and what they agreed on last time (the `Synced` table). That shows whether an item was added on one side or removed on the other, so edits made offline on several phones are combined. It has no Android dependencies and is tested with simulated phones.
+- Each device reports only its own play counts, so adding them up never counts a play twice.
+- Changes are sent in one database call that applies completely or not at all, and repeating it has no further effect.
+- `SyncWorker` runs 10 seconds after an edit, up to 15 minutes after a play, and when the app opens if the last sync is more than 15 minutes old.
 
 ## Toolchain references
 

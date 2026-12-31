@@ -1,0 +1,24 @@
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+    <LinearLayout style="@style/Gimmy.Card">
+        <include android:id="@+id/settings_account" layout="@layout/setting_row"/>
+        <include android:id="@+id/settings_appearance" layout="@layout/setting_row"/>
+    </LinearLayout>
+    <TextView style="@style/Gimmy.Section" android:text="@string/playback"/>
+    <LinearLayout style="@style/Gimmy.Card" android:padding="16dp">
+        <com.google.android.material.switchmaterial.SwitchMaterial android:id="@+id/settings_offload"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp"
+            android:text="@string/battery_saver" android:textAppearance="@style/TextAppearance.Gimmy"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="@string/battery_saver_note" android:textAppearance="@style/TextAppearance.Gimmy.Caption"/>
+    </LinearLayout>
+    <TextView style="@style/Gimmy.Section" android:text="@string/library"/>
+    <LinearLayout style="@style/Gimmy.Card">
+        <include android:id="@+id/settings_access" layout="@layout/setting_row"/>
+        <include android:id="@+id/settings_storage" layout="@layout/setting_row"/>
+    </LinearLayout>
+    <TextView style="@style/Gimmy.Section" android:text="@string/about_section"/>
+    <LinearLayout style="@style/Gimmy.Card">
+        <include android:id="@+id/settings_about" layout="@layout/setting_row"/>
+        <include android:id="@+id/settings_licences" layout="@layout/setting_row"/>
+    </LinearLayout>
+</merge>

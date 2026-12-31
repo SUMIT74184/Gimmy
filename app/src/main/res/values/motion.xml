@@ -1,0 +1,8 @@
+<resources>
+    <!-- The state or text a view is animating towards. See Motion.java. -->
+    <item name="motion_target" type="id"/>
+
+    <!-- Both shapes use the same points, so one can morph into the other. -->
+    <string name="path_play" translatable="false">M8,4L15.2,8.114L15.2,15.886L8,20z M15,8L22,12L22,12L15,16z</string>
+    <string name="path_pause" translatable="false">M6,4L10,4L10,20L6,20z M14,4L18,4L18,20L14,20z</string>
+</resources>

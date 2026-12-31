@@ -1,0 +1,9 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="56dp" android:layout_height="56dp" android:importantForAccessibility="noHideDescendants">
+    <TextView android:id="@+id/avatar_initial" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:background="@drawable/avatar" android:gravity="center" android:maxLines="1"
+        android:autoSizeTextType="uniform" android:padding="12dp" android:textStyle="bold"
+        android:textColor="?attr/colorOnPrimary"/>
+    <ImageView android:id="@+id/avatar_photo" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:contentDescription="@null" android:visibility="gone"/>
+</FrameLayout>

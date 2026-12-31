@@ -1,0 +1,21 @@
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+    <include android:id="@+id/avatar" layout="@layout/avatar" android:layout_width="112dp" android:layout_height="112dp"
+        android:layout_marginTop="16dp" android:layout_gravity="center_horizontal"/>
+    <TextView android:id="@+id/profile_name" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="16dp" android:gravity="center" android:textAppearance="@style/TextAppearance.Gimmy.Title"/>
+    <TextView android:id="@+id/account_state" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center"
+        android:text="@string/account_local" android:textAppearance="@style/TextAppearance.Gimmy.Caption"/>
+    <com.google.android.material.button.MaterialButton android:id="@+id/account_manage"
+        style="@style/Gimmy.OutlinedButton" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginTop="16dp" android:layout_gravity="center_horizontal" android:text="@string/manage_account"/>
+    <LinearLayout android:id="@+id/account_sync_card" style="@style/Gimmy.Card" android:layout_marginTop="24dp" android:visibility="gone">
+        <include android:id="@+id/account_sync" layout="@layout/setting_row"/>
+    </LinearLayout>
+    <TextView style="@style/Gimmy.Section" android:text="@string/listening"/>
+    <LinearLayout style="@style/Gimmy.Card" android:paddingHorizontal="16dp">
+        <include android:id="@+id/stat_plays" layout="@layout/stat_row"/>
+        <include android:id="@+id/stat_played" layout="@layout/stat_row"/>
+        <include android:id="@+id/stat_favourites" layout="@layout/stat_row"/>
+        <include android:id="@+id/stat_playlists" layout="@layout/stat_row"/>
+    </LinearLayout>
+</merge>

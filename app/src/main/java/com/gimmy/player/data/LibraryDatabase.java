@@ -15,7 +15,7 @@ import java.util.List;
 
 @Database(entities = {Track.class, LibraryDatabase.Favourite.class,
         LibraryDatabase.Playlist.class, LibraryDatabase.PlaylistTrack.class,
-        LibraryDatabase.PlayHistory.class}, version = 2)
+        LibraryDatabase.PlayHistory.class, SyncDao.Synced.class, SyncDao.SongLink.class}, version = 3)
 public abstract class LibraryDatabase extends RoomDatabase {
     // Early builds used version 1 both before and after local playback history was added.
     static final androidx.room.migration.Migration ADD_HISTORY = new androidx.room.migration.Migration(1,2) {
@@ -24,7 +24,16 @@ public abstract class LibraryDatabase extends RoomDatabase {
                     + "lastPlayed INTEGER NOT NULL, plays INTEGER NOT NULL)");
         }
     };
+    static final androidx.room.migration.Migration ADD_SYNC = new androidx.room.migration.Migration(2,3) {
+        @Override public void migrate(androidx.sqlite.db.SupportSQLiteDatabase db) {
+            db.execSQL("ALTER TABLE Playlist ADD COLUMN cloudId TEXT");
+            db.execSQL("CREATE TABLE IF NOT EXISTS Synced (scope TEXT NOT NULL, item TEXT NOT NULL, here INTEGER NOT NULL, "
+                    + "others INTEGER NOT NULL, PRIMARY KEY(scope, item))");
+            db.execSQL("CREATE TABLE IF NOT EXISTS SongLink (uri TEXT NOT NULL PRIMARY KEY, songKey TEXT NOT NULL)");
+        }
+    };
     public abstract LibraryDao library();
+    public abstract SyncDao sync();
 
     @Entity
     public static class Favourite {
@@ -35,6 +44,8 @@ public abstract class LibraryDatabase extends RoomDatabase {
     public static class Playlist {
         @PrimaryKey(autoGenerate = true) public long id;
         @NonNull public String name = "";
+        /** This playlist's ID in the account, once it has synced. */
+        public String cloudId;
     }
 
     @Entity(primaryKeys = {"playlistId", "uri"}, foreignKeys = @ForeignKey(
@@ -53,8 +64,36 @@ public abstract class LibraryDatabase extends RoomDatabase {
         public int plays;
     }
 
+    /** Totals for the account screen. */
+    public static class Stats {
+        public int favourites;
+        public int playlists;
+        public int played;
+        public int plays;
+    }
+
     @Dao
     public interface LibraryDao {
+        @Query("SELECT (SELECT COUNT(*) FROM Favourite) AS favourites, (SELECT COUNT(*) FROM Playlist) AS playlists, "
+                + "(SELECT COUNT(*) FROM PlayHistory) AS played, (SELECT COALESCE(SUM(plays), 0) FROM PlayHistory) AS plays")
+        LiveData<Stats> stats();
+
+        @Query("DELETE FROM PlayHistory")
+        void clearHistory();
+
+        @Query("DELETE FROM Favourite")
+        void clearFavourites();
+
+        @Query("DELETE FROM Playlist")
+        void clearPlaylists();
+
+        @androidx.room.Transaction
+        default void clearPersonalData() {
+            clearHistory();
+            clearFavourites();
+            clearPlaylists();
+        }
+
         @Query("SELECT * FROM PlayHistory")
         LiveData<List<PlayHistory>> history();
 

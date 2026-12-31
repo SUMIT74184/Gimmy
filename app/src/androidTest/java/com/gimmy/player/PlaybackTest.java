@@ -76,6 +76,7 @@ public class PlaybackTest {
         Uri uri = resolver.insert(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,metadata);
         assertNotNull(uri);
         MediaController[] active = new MediaController[1];
+        com.gimmy.player.account.Cloud.use("", "");
         android.app.Activity activity = InstrumentationRegistry.getInstrumentation().startActivitySync(
                 new Intent(context,com.gimmy.player.ui.MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         try {

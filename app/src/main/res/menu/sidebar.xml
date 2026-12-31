@@ -1,0 +1,13 @@
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <group android:id="@+id/sidebar_personal" android:checkableBehavior="none">
+        <item android:id="@+id/sidebar_account" android:title="@string/account" android:icon="@drawable/ic_account"/>
+        <item android:id="@+id/sidebar_manage" android:title="@string/manage_account" android:icon="@drawable/ic_edit"/>
+        <item android:id="@+id/sidebar_settings" android:title="@string/settings" android:icon="@drawable/ic_settings"/>
+        <item android:id="@+id/sidebar_appearance" android:title="@string/appearance" android:icon="@drawable/ic_palette"/>
+    </group>
+    <group android:id="@+id/sidebar_library" android:checkableBehavior="none">
+        <item android:id="@+id/sidebar_storage" android:title="@string/storage_and_compression" android:icon="@drawable/ic_storage"/>
+        <item android:id="@+id/sidebar_refresh" android:title="@string/refresh_library" android:icon="@drawable/ic_refresh"/>
+        <item android:id="@+id/sidebar_about" android:title="@string/about" android:icon="@drawable/ic_info"/>
+    </group>
+</menu>

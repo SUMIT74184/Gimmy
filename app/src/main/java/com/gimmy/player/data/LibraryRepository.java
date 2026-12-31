@@ -1,9 +1,11 @@
 package com.gimmy.player.data;
 
+import android.Manifest;
 import android.content.ContentResolver;
 import android.content.ContentUris;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.media.MediaMetadataRetriever;
 import android.net.Uri;
@@ -13,6 +15,8 @@ import android.provider.MediaStore;
 import android.provider.OpenableColumns;
 import androidx.lifecycle.MutableLiveData;
 import androidx.room.Room;
+import com.gimmy.player.account.Account;
+import com.gimmy.player.sync.SyncWorker;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -29,8 +33,11 @@ public final class LibraryRepository {
     private final ContentResolver resolver;
     private final ExecutorService scanner = Executors.newSingleThreadExecutor();
     private final ExecutorService writer = Executors.newSingleThreadExecutor();
+    private String scannedVersion;
+    private final LibraryDatabase database;
     public final LibraryDatabase.LibraryDao dao;
-    public final MutableLiveData<List<Track>> scanned = new MutableLiveData<>(Collections.emptyList());
+    public final SyncDao sync;
+    public final MutableLiveData<List<Track>> scanned = new MutableLiveData<>();
     public final MutableLiveData<String> status = new MutableLiveData<>();
 
     public static synchronized LibraryRepository get(Context context) {
@@ -41,28 +48,77 @@ public final class LibraryRepository {
     private LibraryRepository(Context context) {
         this.context = context;
         resolver = context.getContentResolver();
-        dao = Room.databaseBuilder(context, LibraryDatabase.class, "library.db")
-                .addMigrations(LibraryDatabase.ADD_HISTORY).build().library();
+        database = Room.databaseBuilder(context, LibraryDatabase.class, "library.db")
+                .addMigrations(LibraryDatabase.ADD_HISTORY, LibraryDatabase.ADD_SYNC).build();
+        dao = database.library();
+        sync = database.sync();
+    }
+
+    public static String musicPermission() {
+        return Build.VERSION.SDK_INT >= 33 ? Manifest.permission.READ_MEDIA_AUDIO
+                : Manifest.permission.READ_EXTERNAL_STORAGE;
+    }
+
+    public static boolean hasMusicAccess(Context context) {
+        return context.checkSelfPermission(musicPermission()) == PackageManager.PERMISSION_GRANTED;
     }
 
     public void scan(boolean granted) {
+        scan(granted, true);
+    }
+
+    /** Skips the query when Android reports that no media changed since the last scan. */
+    public void scanIfChanged(boolean granted) {
+        scan(granted, false);
+    }
+
+    private void scan(boolean granted, boolean always) {
         if (!granted) scanned.setValue(Collections.emptyList());
         scanner.execute(() -> {
+            String version = granted ? mediaVersion() : "";
+            if (!always && version != null && version.equals(scannedVersion)) return;
             List<Track> result = new ArrayList<>();
-            if (granted) {
-                if (Build.VERSION.SDK_INT >= 29) {
-                    for (String volume : MediaStore.getExternalVolumeNames(context)) {
-                        scanVolume(volume, result);
-                    }
-                } else {
-                    scanVolume("external", result);
-                }
-            }
+            boolean complete = !granted || readDevice(result);
+            String previous = scannedVersion;
+            scannedVersion = complete ? version : null;
             scanned.postValue(result);
+            // A song from the account may have arrived on this phone. Opening the app syncs by itself.
+            if (granted && previous != null && !previous.equals(version)) SyncWorker.changed(context);
         });
     }
 
-    private void scanVolume(String volume, List<Track> result) {
+    private boolean readDevice(List<Track> result) {
+        if (Build.VERSION.SDK_INT < 29) return scanVolume("external", result);
+        boolean complete = true;
+        for (String volume : MediaStore.getExternalVolumeNames(context)) complete &= scanVolume(volume, result);
+        return complete;
+    }
+
+    /** Every song on this phone, read now, with original files before copies. Call from a worker. */
+    public List<Track> tracks() {
+        List<Track> result = new ArrayList<>();
+        if (hasMusicAccess(context)) readDevice(result);
+        result.addAll(sync.imports());
+        return result;
+    }
+
+    /** Identifies the current media index, or null where Android cannot report changes. */
+    private String mediaVersion() {
+        if (Build.VERSION.SDK_INT < 30) return null;
+        try {
+            StringBuilder version = new StringBuilder();
+            for (String volume : MediaStore.getExternalVolumeNames(context)) {
+                version.append(volume).append(' ').append(MediaStore.getVersion(context, volume)).append(' ')
+                        .append(MediaStore.getGeneration(context, volume)).append('\n');
+            }
+            return version.toString();
+        } catch (RuntimeException unavailable) {
+            // A storage card can be removed between listing and reading it.
+            return null;
+        }
+    }
+
+    private boolean scanVolume(String volume, List<Track> result) {
         Uri collection = MediaStore.Audio.Media.getContentUri(volume);
         List<String> columns = new ArrayList<>(java.util.Arrays.asList("_id", "title", "artist", "album",
                 "album_id", "duration", "_size", "_display_name"));
@@ -70,7 +126,7 @@ public final class LibraryRepository {
         if (Build.VERSION.SDK_INT >= 30) columns.add("genre");
         try (Cursor cursor = resolver.query(collection, columns.toArray(new String[0]),
                 "is_music != 0", null, null)) {
-            if (cursor == null) return;
+            if (cursor == null) return false;
             while (cursor.moveToNext()) {
                 Track track = new Track();
                 track.uri = ContentUris.withAppendedId(collection, cursor.getLong(0)).toString();
@@ -90,8 +146,10 @@ public final class LibraryRepository {
                 if (Build.VERSION.SDK_INT >= 30) track.genre = clean(cursor.getString(9));
                 result.add(track);
             }
+            return true;
         } catch (RuntimeException failed) {
             status.postValue("Some device music could not be read. Check music access and refresh.");
+            return false;
         }
     }
 
@@ -228,11 +286,48 @@ public final class LibraryRepository {
 
     public void recordPlay(String uri) {
         long time = System.currentTimeMillis();
-        writer.execute(() -> dao.recordHistory(uri, time));
+        write(() -> dao.recordHistory(uri, time), SyncWorker::played);
+    }
+
+    /** Runs an edit, then lets the account know about it. */
+    private void write(Runnable edit, java.util.function.Consumer<Context> notify) {
+        writer.execute(() -> {
+            edit.run();
+            notify.accept(context);
+        });
+    }
+
+    /** Clears history here and, when someone is signed in, on their other devices. */
+    public void clearHistory() {
+        write(() -> {
+            forgetHistory();
+            if (Account.signedIn(context)) Account.preferences(context).edit().putBoolean("clear_history", true).apply();
+        }, SyncWorker::changed);
+    }
+
+    /** Clears history on this phone only. Call from a worker. */
+    public void forgetHistory() {
+        database.runInTransaction(() -> {
+            dao.clearHistory();
+            sync.forgetPlays();
+        });
+    }
+
+    public void clearPersonalData() {
+        writer.execute(this::forgetPersonalData);
+    }
+
+    /** Clears favourites, playlists and history on this phone only. Call from a worker. */
+    public void forgetPersonalData() {
+        database.runInTransaction(() -> {
+            dao.clearPersonalData();
+            sync.forgetSynced();
+            sync.forgetLinks();
+        });
     }
 
     public void favourite(String uri, boolean selected) {
-        writer.execute(() -> {
+        write(() -> {
             if (selected) {
                 LibraryDatabase.Favourite favourite = new LibraryDatabase.Favourite();
                 favourite.uri = uri;
@@ -240,20 +335,20 @@ public final class LibraryRepository {
             } else {
                 dao.unfavourite(uri);
             }
-        });
+        }, SyncWorker::changed);
     }
 
     public void createPlaylist(String name, String firstTrack) {
-        writer.execute(() -> {
+        write(() -> {
             LibraryDatabase.Playlist playlist = new LibraryDatabase.Playlist();
             playlist.name = name;
             long id = dao.createPlaylist(playlist);
             if (firstTrack != null) insertPlaylistTrack(id, firstTrack);
-        });
+        }, SyncWorker::changed);
     }
 
     public void addToPlaylist(long id, String uri) {
-        writer.execute(() -> insertPlaylistTrack(id, uri));
+        write(() -> insertPlaylistTrack(id, uri), SyncWorker::changed);
     }
 
     private void insertPlaylistTrack(long id, String uri) {
@@ -265,10 +360,10 @@ public final class LibraryRepository {
     }
 
     public void removeFromPlaylist(long id, String uri) {
-        writer.execute(() -> dao.removeFromPlaylist(id, uri));
+        write(() -> dao.removeFromPlaylist(id, uri), SyncWorker::changed);
     }
 
     public void deletePlaylist(long id) {
-        writer.execute(() -> dao.deletePlaylist(id));
+        write(() -> dao.deletePlaylist(id), SyncWorker::changed);
     }
 }

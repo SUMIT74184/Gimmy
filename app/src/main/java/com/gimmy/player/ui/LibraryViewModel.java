@@ -16,6 +16,8 @@ public final class LibraryViewModel extends AndroidViewModel {
     boolean favouritesOnly;
     String query = "";
     private volatile int generation;
+    private static final int SOURCES = 5;
+    private int loaded;
     final LiveData<List<LibraryDatabase.Playlist>> playlists;
     private List<LibraryDatabase.PlaylistTrack> memberships = Collections.emptyList();
     private long playlist;
@@ -39,26 +41,38 @@ public final class LibraryViewModel extends AndroidViewModel {
     boolean isFavourite(String uri) { return favourites.contains(uri); }
 
     void select(String query, String group, String value, long playlist, boolean favouritesOnly) {
+        boolean typing = !query.equals(this.query);
         this.query = query;
         this.group = group;
         this.value = value;
         this.playlist = playlist;
         this.favouritesOnly = favouritesOnly;
-        refresh();
+        refresh(typing ? 80 : 0);
     }
 
     public LibraryViewModel(Application app) {
         super(app);
         repository = LibraryRepository.get(app);
         playlists = repository.dao.playlists();
-        visible.addSource(repository.dao.history(), value -> {history = value; refresh();});
-        visible.addSource(repository.dao.playlistTracks(), value -> {memberships = value; refresh();});
-        visible.addSource(repository.scanned, value -> {device = value; refresh();});
-        visible.addSource(repository.dao.imports(), value -> {imports = value; refresh();});
-        visible.addSource(repository.dao.favourites(), value -> {favourites = new HashSet<>(value); refresh();});
+        source(0, repository.dao.history(), value -> history = value);
+        source(1, repository.dao.playlistTracks(), value -> memberships = value);
+        source(2, repository.scanned, value -> device = value);
+        source(3, repository.dao.imports(), value -> imports = value);
+        source(4, repository.dao.favourites(), value -> favourites = new HashSet<>(value));
     }
 
-    void refresh() {
+    private <T> void source(int index, LiveData<T> data, java.util.function.Consumer<T> store) {
+        visible.addSource(data, value -> {
+            loaded |= 1 << index;
+            store.accept(value);
+            refresh(16);
+        });
+    }
+
+    /** Publishes the filtered list after a delay in milliseconds, so changes that arrive together run once. */
+    private void refresh(int delay) {
+        // An empty list means "no songs" only after every source has answered.
+        boolean complete = loaded == (1 << SOURCES) - 1;
         int version = ++generation;
         if (pending != null) pending.cancel(false);
         List<Track> scanned = device, saved = imports;
@@ -88,8 +102,8 @@ public final class LibraryViewModel extends AndroidViewModel {
             List<Track> result = new ArrayList<>(unique.values());
             result.sort(Comparator.comparing(t -> t.title, String.CASE_INSENSITIVE_ORDER));
             if (usesHistory(column)) result.sort(Comparator.comparingLong((Track t) -> ranking.get(t.uri)).reversed());
-            if (version == generation) visible.postValue(result);
-        }, 80, TimeUnit.MILLISECONDS);
+            if (version == generation && (complete || !result.isEmpty())) visible.postValue(result);
+        }, delay, TimeUnit.MILLISECONDS);
     }
 
     static boolean matches(Track track, String filter) {

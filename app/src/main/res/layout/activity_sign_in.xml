@@ -1,0 +1,65 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/sign_in_root" android:layout_width="match_parent" android:layout_height="match_parent">
+    <ScrollView android:id="@+id/sign_in_scroll" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:clipToPadding="false" android:fillViewport="true">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:paddingHorizontal="24dp" android:paddingVertical="32dp" android:gravity="center"
+            android:orientation="vertical">
+            <ImageView android:layout_width="56dp" android:layout_height="56dp" android:src="@drawable/ic_wave"
+                app:tint="?attr/colorPrimary" android:importantForAccessibility="no"/>
+            <TextView android:id="@+id/sign_in_title" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="16dp" android:gravity="center" android:textAppearance="@style/TextAppearance.Gimmy.Title"/>
+            <TextView android:id="@+id/sign_in_detail" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:gravity="center" android:textAppearance="@style/TextAppearance.Gimmy.BodyMuted"/>
+            <LinearLayout android:id="@+id/sign_in_google_group" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="24dp" android:orientation="vertical">
+                <com.google.android.material.button.MaterialButton android:id="@+id/sign_in_google"
+                    style="@style/Gimmy.OutlinedButton" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    app:icon="@drawable/ic_google" app:iconGravity="textStart" app:iconTint="@null" app:iconPadding="12dp"
+                    android:text="@string/continue_with_google"/>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp" android:gravity="center_vertical">
+                    <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1"
+                        android:background="?attr/colorOutlineVariant"/>
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="12dp" android:text="@string/or"
+                        android:textAppearance="@style/TextAppearance.Gimmy.Caption"/>
+                    <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1"
+                        android:background="?attr/colorOutlineVariant"/>
+                </LinearLayout>
+            </LinearLayout>
+            <EditText android:id="@+id/sign_in_name" style="@style/Gimmy.Input" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="16dp" android:hint="@string/your_name"
+                android:autofillHints="name" android:inputType="textPersonName|textCapWords" android:maxLength="40"
+                android:maxLines="1" android:imeOptions="actionNext"/>
+            <EditText android:id="@+id/sign_in_email" style="@style/Gimmy.Input" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="12dp" android:hint="@string/email"
+                android:autofillHints="emailAddress" android:inputType="textEmailAddress" android:maxLines="1"/>
+            <FrameLayout android:id="@+id/sign_in_password_group" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="12dp">
+                <EditText android:id="@+id/sign_in_password" style="@style/Gimmy.Input" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:paddingEnd="56dp" android:hint="@string/password"
+                    android:autofillHints="password" android:inputType="textPassword" android:maxLines="1"
+                    android:imeOptions="actionDone"/>
+                <com.google.android.material.button.MaterialButton android:id="@+id/sign_in_show_password"
+                    style="@style/Gimmy.IconButton" android:layout_width="48dp" android:layout_height="48dp"
+                    android:layout_gravity="end|center_vertical" android:layout_marginEnd="4dp" app:icon="@drawable/ic_visible"
+                    app:iconTint="@color/toggle_icon" android:contentDescription="@string/show_password"/>
+            </FrameLayout>
+            <TextView android:id="@+id/sign_in_problem" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="12dp" android:gravity="center" android:accessibilityLiveRegion="polite"
+                android:textAppearance="@style/TextAppearance.Gimmy.Caption" android:textColor="?attr/colorError"
+                android:visibility="gone"/>
+            <com.google.android.material.button.MaterialButton android:id="@+id/sign_in_go" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="16dp"/>
+            <com.google.android.material.button.MaterialButton android:id="@+id/sign_in_forgot"
+                style="@style/Gimmy.DialogButton" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginStart="0dp" android:minHeight="48dp" android:layout_marginTop="8dp" android:maxLines="2"
+                android:text="@string/forgot_password"/>
+            <com.google.android.material.button.MaterialButton android:id="@+id/sign_in_switch"
+                style="@style/Gimmy.DialogButton" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginStart="0dp" android:minHeight="48dp" android:maxLines="2"/>
+        </LinearLayout>
+    </ScrollView>
+    <include layout="@layout/loading" android:visibility="gone"/>
+</FrameLayout>

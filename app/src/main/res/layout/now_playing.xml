@@ -41,7 +41,7 @@
             <Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1"/>
             <com.google.android.material.button.MaterialButton android:id="@+id/play"
                 style="@style/Gimmy.PlayButton" android:layout_width="72dp" android:layout_height="72dp"
-                app:icon="@drawable/ic_play" app:iconSize="32dp" android:contentDescription="@string/play"/>
+                app:icon="@drawable/play_pause" app:iconSize="32dp" android:contentDescription="@string/play"/>
             <Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1"/>
             <com.google.android.material.button.MaterialButton android:id="@+id/next"
                 style="@style/Gimmy.IconButton" android:layout_width="48dp" android:layout_height="48dp"

@@ -1,0 +1,6 @@
+<!-- The Gimmy mark: a G whose bar becomes a sound wave. Tint it with ?attr/colorPrimary. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp"
+    android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="2.1" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M17.5,4.9 A9,9 0 1,0 21,12 C21,8 16.6,8 16.6,12 C16.6,16 12.2,16 12.2,12 C12.2,9 7.8,9 7.8,12"/>
+</vector>

@@ -5,7 +5,9 @@ Gimmy is a native Android player for music you own or have permission to use. It
 - Browse, search, favourite and organize tracks into playlists.
 - Play through the in-app queue, system media controls and headphones.
 - Create optional AAC or Opus copies and manage their storage with a configurable quota.
-- Use the system, light, dark or AMOLED appearance.
+- Use the system, light, dark or AMOLED appearance with an accent colour you choose.
+- Sign in with an email address or Google to keep favourites, playlists and history on every phone. Your music files stay on the device.
+- Open the sidebar for your account, settings and storage.
 
 ## Build
 
@@ -17,6 +19,10 @@ Use JDK 17, Android SDK Platform 36 and Build Tools 35.0.0. Set `ANDROID_HOME` t
 ```
 
 The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. Gimmy targets Android 8.0 and later. Opus compression requires Android 10 or later and a compatible device encoder. Conversion keeps the original and stores smaller copies privately. Track metadata and supported artwork remain visible in Gimmy's library. Metadata and artwork are catalogued alongside the copies and may be absent when the compressed container is opened separately.
+
+## Accounts
+
+Sign-in and sync need a Supabase project. Follow [supabase/README.md](supabase/README.md) and add the project's URL and publishable key to `local.properties`. Without them, the app builds with no sign-in and keeps everything on the device.
 
 ## GitHub distribution
 

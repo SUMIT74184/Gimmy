@@ -24,4 +24,4 @@
 ## Later milestones
 
 - V3 adds listening tools, playlist portability and device profiling against the targets in the master plan.
-- V4 adds optional self-hosted integrations and synchronization.
+- V4 adds optional self-hosted integrations. Accounts and library sync are built and wait for a Supabase project.

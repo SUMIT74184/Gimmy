@@ -6,16 +6,13 @@ import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.format.Formatter;
+import android.transition.AutoTransition;
+import android.transition.TransitionManager;
+import android.transition.TransitionSet;
 import android.view.View;
 import android.widget.CompoundButton;
 import android.widget.EditText;
 import android.widget.TextView;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.app.AppCompatDelegate;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.work.Constraints;
 import androidx.work.Data;
@@ -49,7 +46,7 @@ import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-public final class StorageActivity extends AppCompatActivity {
+public final class StorageActivity extends ScreenActivity {
     private static final int[] RATES = {0, 128, 96, 64, 48, 32};
     private static final String[] LABELS = {"Original · keep unchanged", "Premium · 128 kbps",
             "High · 96 kbps", "Balanced · 64 kbps", "Storage Saver · 48 kbps", "Extreme Saver · 32 kbps"};
@@ -66,26 +63,12 @@ public final class StorageActivity extends AppCompatActivity {
     }
 
     @Override protected void onCreate(Bundle state) {
-        int theme = Appearance.saved(this);
-        getDelegate().setLocalNightMode(switch (theme) {
-            case 1 -> AppCompatDelegate.MODE_NIGHT_NO;
-            case 2, 3 -> AppCompatDelegate.MODE_NIGHT_YES;
-            default -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM;
-        });
-        if (theme == 3) setTheme(R.style.Theme_Gimmy_Black);
         super.onCreate(state);
         setContentView(R.layout.activity_storage);
-        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         View root = findViewById(R.id.storage_root);
-        ViewCompat.setOnApplyWindowInsetsListener(root, (view, insets) -> {
-            Insets safe = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
-            view.setPadding(safe.left, safe.top, safe.right, safe.bottom);
-            return WindowInsetsCompat.CONSUMED;
-        });
-        boolean night = (getResources().getConfiguration().uiMode & 48) == 32;
-        WindowCompat.getInsetsController(getWindow(), root).setAppearanceLightStatusBars(!night);
-        WindowCompat.getInsetsController(getWindow(), root).setAppearanceLightNavigationBars(!night);
-        settings = getSharedPreferences(CompressionWorker.PREFS, MODE_PRIVATE);
+        Appearance.edgeToEdge(getWindow(), root);
+        padForSystemBars(root);
+        settings = getApplicationContext().getSharedPreferences(CompressionWorker.PREFS, MODE_PRIVATE);
         work = WorkManager.getInstance(this);
         if (state != null && state.getStringArrayList("selection") != null) {
             selection.addAll(state.getStringArrayList("selection"));
@@ -151,7 +134,7 @@ public final class StorageActivity extends AppCompatActivity {
                         + " · " + bytes(free) + " free on device");
                 LinearProgressIndicator bar = findViewById(R.id.quota_progress);
                 bar.setVisibility(quota == Long.MAX_VALUE ? View.GONE : View.VISIBLE);
-                bar.setProgress((int) Math.min(100, 100.0 * used / quota));
+                bar.setProgressCompat((int) Math.min(100, 100.0 * used / quota), true);
             });
         });
     }
@@ -312,11 +295,17 @@ public final class StorageActivity extends AppCompatActivity {
 
     private void renderWork(WorkInfo info) {
         active = info != null && !info.getState().isFinished();
-        findViewById(R.id.compression_cancel).setVisibility(active ? View.VISIBLE : View.GONE);
-        findViewById(R.id.compression_retry).setVisibility(info != null
-                && (info.getState() == WorkInfo.State.FAILED || info.getState() == WorkInfo.State.CANCELLED)
-                ? View.VISIBLE : View.GONE);
+        View cancel = findViewById(R.id.compression_cancel);
+        View retry = findViewById(R.id.compression_retry);
         LinearProgressIndicator bar = findViewById(R.id.compression_progress);
+        boolean retryable = info != null
+                && (info.getState() == WorkInfo.State.FAILED || info.getState() == WorkInfo.State.CANCELLED);
+        if (active != (cancel.getVisibility() == View.VISIBLE) || retryable != (retry.getVisibility() == View.VISIBLE)) {
+            TransitionManager.beginDelayedTransition(findViewById(R.id.storage_root), new AutoTransition()
+                    .setOrdering(TransitionSet.ORDERING_TOGETHER).setDuration(Motion.IN));
+        }
+        cancel.setVisibility(active ? View.VISIBLE : View.GONE);
+        retry.setVisibility(retryable ? View.VISIBLE : View.GONE);
         bar.setVisibility(active ? View.VISIBLE : View.GONE);
         selectionText();
         if (info == null) return;
@@ -326,7 +315,7 @@ public final class StorageActivity extends AppCompatActivity {
             int count = step.getInt("count", 1);
             int index = step.getInt("index", 0);
             int percent = step.getInt("percent", 0);
-            bar.setProgress((100 * index + percent) / Math.max(1, count));
+            bar.setProgressCompat((100 * index + percent) / Math.max(1, count), true);
             label = "Track " + (index + 1) + " of " + count + " · " + percent + "%";
         } else if (active) {
             label = "Queued for compression";

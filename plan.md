@@ -12,28 +12,28 @@ Checked against the code, test results and GitHub. A ticked box means completed.
 
 | Section | Status | Completed | Almost completed | Partial | Not started |
 | --- | --- | ---: | ---: | ---: | ---: |
-| 2. Technology stack | Almost completed | 13 | 0 | 1 | 0 |
+| 2. Technology stack | Completed | 14 | 0 | 0 | 0 |
 | 4. Music player | Almost completed | 6 | 7 | 0 | 0 |
 | 4. Music library | Almost completed | 6 | 5 | 0 | 0 |
 | 4. Audio compression | Almost completed | 6 | 4 | 1 | 0 |
 | 4. Storage management | Almost completed | 13 | 0 | 1 | 1 |
-| 5. Advanced features | Not started | 0 | 0 | 0 | 13 |
-| 6. UI/UX | Almost completed | 19 | 2 | 3 | 1 |
-| 7. Performance | Partial | 4 | 2 | 0 | 5 |
-| 9. Security and privacy | Almost completed | 8 | 1 | 0 | 0 |
-| 11. Testing | Partial | 7 | 1 | 2 | 1 |
-| 12. GitHub and distribution | Partial | 8 | 1 | 2 | 1 |
-| **Total** | | **90** | **23** | **10** | **22** |
+| 5. Advanced features | Partial | 0 | 1 | 0 | 12 |
+| 6. UI/UX | Almost completed | 20 | 2 | 2 | 1 |
+| 7. Performance | Almost completed | 6 | 4 | 1 | 0 |
+| 9. Security and privacy | Almost completed | 10 | 1 | 0 | 0 |
+| 11. Testing | Partial | 8 | 0 | 3 | 0 |
+| 12. GitHub and distribution | Partial | 10 | 0 | 1 | 1 |
+| **Total** | | **99** | **24** | **9** | **15** |
 
-3 more items are not needed yet, because the app has no network features or credentials. Section 8 (architecture) is partial, section 10 (copyright) is completed, and section 13 groups the same work by version. Sections 1, 3 and 15 are guidance, so they have no ticks.
+1 more item, a separate networking library, is not needed yet. Section 8 (architecture) is partial, section 10 (copyright) is completed, and section 13 groups the same work by version. Sections 1, 3 and 15 are guidance, so they have no ticks.
 
 ### What to do next
 
-1. Push the GitHub Actions fix and check that both jobs pass.
+1. Create the Supabase project and Google sign-in with [supabase/README.md](supabase/README.md), then check accounts and sync on a real phone.
 2. Check V1 on a real phone: permissions, notification and lock screen controls, headphones and restart.
 3. Show album art for imported files.
 4. Choose a licence, then set up signing for the first release.
-5. Measure startup, memory, scrolling and battery.
+5. Run the startup, scrolling, memory and battery measurements on a real phone.
 6. Start V3 with the equalizer and sleep timer.
 
 ## 1. Role
@@ -54,13 +54,13 @@ The application must focus on low memory consumption, battery efficiency, fast s
 - [x] Local database: Room
 - [x] Architecture: MVVM + Repository Pattern
 - [x] Reactive UI: LiveData
-- [ ] Networking: OkHttp and Retrofit, only where necessary **Not needed yet:** the app works offline and has no internet permission.
+- [ ] Networking: OkHttp and Retrofit, only where necessary **Not needed yet:** sign-in and sync use Android's built-in HTTP client.
 - [x] Image loading: Glide
 - [x] Music discovery: Android MediaStore
 - [x] File imports: Storage Access Framework
 - [x] Audio compression: Opus and AAC using a suitable maintained encoding implementation (Android's own encoders)
 - [x] Version control: Git and GitHub
-- [ ] CI/CD: GitHub Actions **Partial:** the workflows are written and the setup failure is fixed, but they have not passed on GitHub yet. See section 12.
+- [x] CI/CD: GitHub Actions
 
 Do not use Kotlin application source code, Jetpack Compose, Flutter, React Native, WebView-based UI or unnecessary third-party frameworks.
 
@@ -185,7 +185,7 @@ Never silently delete personal music files.
 
 ## 5. Advanced features
 
-**Status: Not started.** These wait until the core app is stable.
+**Status: Partial.** Cloud synchronization is almost completed. The rest wait until the core app is stable.
 
 Implement these after the core application is stable:
 
@@ -199,7 +199,7 @@ Implement these after the core application is stable:
 - [ ] M3U playlist support **Not started.**
 - [ ] Library backup and restore **Not started.**
 - [ ] Local network music transfer **Not started.**
-- [ ] Optional personal cloud synchronization **Not started.**
+- [ ] Optional personal cloud synchronization **Almost completed:** accounts and sync of favourites, playlists and history are built and tested against a local Supabase server. They need your Supabase project and a check on a real phone.
 - [ ] Optional Navidrome or Subsonic-compatible server integration **Not started.**
 - [ ] Android Auto support **Not started.**
 
@@ -207,7 +207,7 @@ Do not introduce AI features unless they provide measurable benefits.
 
 ## 6. UI/UX requirements
 
-**Status: Almost completed.** The Spotify-inspired design in [DESIGN.md](DESIGN.md) now covers every existing screen in dark, light and AMOLED modes, and dark is the default. The main screens were rendered off-device in all three modes, with AMOLED at 200% text size. TalkBack, rotation, tablets and a real phone still need checking. The emulator tests have not been rerun since the redesign.
+**Status: Almost completed.** The Spotify-inspired design in [DESIGN.md](DESIGN.md) now covers every existing screen in dark, light and AMOLED modes, and dark is the default. The main screens were rendered off-device in all three modes, with AMOLED at 200% text size. TalkBack, rotation, tablets and a real phone still need checking. The emulator tests pass with the redesign.
 
 Create a modern, minimal, premium music player interface inspired by the simplicity of Apple Music and the usability of Spotify, without copying their branding or proprietary assets.
 
@@ -217,7 +217,7 @@ Design requirements:
 - [x] Dark mode, light mode and AMOLED black mode.
 - [x] Material Design components compatible with XML.
 - [ ] Responsive layouts. **Partial:** phone layouts adapt and scroll. There are no landscape or tablet layouts.
-- [ ] Smooth but minimal animations. **Almost completed:** uses Android's standard animations. Smoothness has not been measured.
+- [ ] Smooth but minimal animations. **Almost completed:** page, player, track change and button animations are built and documented in DESIGN.md. Smoothness has not been measured on a real phone.
 - [ ] Accessible typography. **Almost completed:** main screens hold up at 200% text size. Needs a TalkBack check.
 - [x] Large touch targets.
 - [x] Edge-to-edge layout.
@@ -239,28 +239,28 @@ Application screens:
 8. [x] Compression manager (part of the Storage screen)
 9. [ ] Import manager **Partial:** files and folders can be imported from a dialog. There is no screen for managing past imports.
 10. [ ] Equalizer **Not started.**
-11. [ ] Settings **Partial:** appearance and storage settings exist in menus. There is no separate Settings screen.
+11. [x] Settings (in the sidebar with Account, Manage account and Appearance, which has mode and accent colour choices)
 12. [x] About and open-source licences
 
 Avoid excessive gradients, glass effects, unnecessary cards and expensive animations.
 
 ## 7. Performance engineering
 
-**Status: Partial.** The app is small and the measuring tools are ready. Startup, memory, scrolling and battery have not been measured on a real phone.
+**Status: Almost completed.** The code work is done and measured on an Android 15 emulator, with results in [TESTING.md](TESTING.md). The startup, memory, scrolling and battery targets still need a real phone.
 
 Optimize the application for low-end and mid-range Android devices.
 
 Initial engineering targets:
 
-- [x] Release APK size below 25 MB where feasible. (3.07 MB unsigned, built before the redesign)
-- [ ] Cold startup below 1.5 seconds on a defined reference device. **Not started:** not measured. The benchmark is ready to run.
-- [ ] Idle application memory below 80 MB where feasible. **Not started:** not measured. The profiling script is ready to run.
-- [ ] Smooth scrolling at 60 FPS on supported devices. **Not started:** not measured.
-- [ ] Minimal battery drain during background playback. **Not started:** not measured.
-- [ ] Efficient handling of libraries containing 10,000 or more songs. **Almost completed:** saving 10,000 tracks passed on the emulator. Browsing that many on screen has not been tested.
-- [ ] No blocking disk or network operations on the main thread. **Almost completed:** scans, database writes, hashing and encoding run in the background. Not yet confirmed with StrictMode.
+- [x] Release APK size below 25 MB where feasible. (3.29 MB unsigned)
+- [ ] Cold startup below 1.5 seconds on a defined reference device. **Almost completed:** the library is usable after 0.94 seconds on the emulator. Needs a run on the reference phone.
+- [ ] Idle application memory below 80 MB where feasible. **Almost completed:** 39 MB on the emulator with 10,000 tracks and no artwork. Needs a real phone and album art.
+- [ ] Smooth scrolling at 60 FPS on supported devices. **Almost completed:** Gimmy’s main thread used about 8 ms per frame at most on the emulator, within the 16 ms budget. Needs a real phone, because the emulator draws in software.
+- [ ] Minimal battery drain during background playback. **Partial:** an optional battery saver mode is built. Battery use has not been measured.
+- [ ] Efficient handling of libraries containing 10,000 or more songs. **Almost completed:** saving, listing and scrolling 10,000 tracks work on the emulator. Needs a check with real music.
+- [x] No blocking disk or network operations on the main thread. (a StrictMode test covers opening every screen)
 - [x] No unnecessary background services.
-- [ ] No memory leaks. **Not started:** no leak check has been run.
+- [x] No memory leaks. (a test confirms that closed screens leave memory)
 - [x] No aggressive polling.
 - [x] No unnecessary wake locks.
 
@@ -324,15 +324,15 @@ Avoid overengineering. Introduce abstractions only when they improve maintainabi
 
 ## 9. Security and privacy
 
-**Status: Almost completed.** The app has no internet permission, account, analytics or tracking. Corrupt files, revoked access and a full security review remain.
+**Status: Almost completed.** The app has no analytics or tracking. It goes online only for sign-in and library sync, and each account can reach only its own data. Music files and the profile photo stay on the device. Corrupt files, revoked access and a full security review remain.
 
 - [x] Follow Android scoped storage requirements.
 - [x] Request only essential permissions.
-- [ ] Use Android Keystore for sensitive credentials if introduced. **Not needed yet:** the app stores no credentials.
+- [x] Use Android Keystore for sensitive credentials if introduced.
 - [x] Validate imported files.
 - [ ] Handle malformed audio files safely. **Almost completed:** errors are handled in import, playback and compression. Not tested with corrupt files.
 - [x] Prevent path traversal vulnerabilities.
-- [ ] Use HTTPS for optional network integrations. **Not needed yet:** there are no network features, and unencrypted traffic is blocked.
+- [x] Use HTTPS for optional network integrations.
 - [x] Do not hardcode credentials.
 - [x] Do not collect unnecessary personal information.
 - [x] Keep user music files outside the GitHub repository.
@@ -356,7 +356,7 @@ Support local files, authorized downloads, personal music servers and appropriat
 
 ## 11. Testing requirements
 
-**Status: Partial.** All six unit tests pass after the redesign. On an Android 15 emulator, nine tests passed and one was skipped, before the redesign. Of the edge cases below, only revoked file access has an automated test.
+**Status: Partial.** All seven unit tests pass. On an Android 15 emulator, 16 tests passed, and the restart test passed through its own script. Of the edge cases below, only revoked file access has an automated test.
 
 Implement:
 
@@ -369,14 +369,14 @@ Implement:
 - [ ] Permission handling tests. **Partial:** a missing file grant is tested. Denying or revoking the music permission is not.
 - [x] Background playback tests.
 - [x] Large music library tests.
-- [ ] Process termination and recovery tests. **Almost completed:** the test and script are written, but have not been run.
-- [ ] Battery and memory profiling. **Not started:** the script is ready, but there are no measurements.
+- [x] Process termination and recovery tests.
+- [ ] Battery and memory profiling. **Partial:** memory is measured on the emulator. Battery is not.
 
 Handle edge cases including corrupted files, insufficient storage, interrupted compression, revoked permissions and missing metadata.
 
 ## 12. GitHub and distribution
 
-**Status: Partial.** The code is on GitHub in a public repository. The first two workflow runs failed at the Android SDK setup step, which asked for a package named `tools` that is no longer available. The workflows now use a newer setup action, and `gradlew` has permission to execute. The fix still has to be pushed and pass on GitHub. A release still needs working builds, a licence and signing secrets.
+**Status: Partial.** The code is on GitHub in a public repository. The build and emulator test jobs pass. A release still needs a licence and signing secrets.
 
 Prepare the repository with:
 
@@ -388,8 +388,8 @@ Prepare the repository with:
 - [x] CHANGELOG.md
 - [x] ROADMAP.md
 - [ ] Appropriate open-source licence after owner approval **Not started:** waiting for the owner to choose one.
-- [ ] GitHub Actions build workflow **Almost completed:** fixed, and its steps pass locally. It still has to pass on GitHub.
-- [ ] Automated testing workflow **Partial:** the setup is fixed, but the emulator tests have not run on GitHub yet.
+- [x] GitHub Actions build workflow
+- [x] Automated testing workflow
 - [ ] Versioned APK releases **Partial:** the release workflow is written. There is no version tag, signing key setup or release yet.
 - [x] Issue templates
 
@@ -399,7 +399,7 @@ Support signed APK distribution through GitHub Releases for friends and family.
 
 ## 13. Development roadmap
 
-**Progress:** V1 and V2 are almost completed. V3 and V4 have not started.
+**Progress:** V1 and V2 are almost completed. V3 has only its performance work done, and V4 has accounts and sync almost completed.
 
 ### V1 — Native offline music player
 
@@ -426,22 +426,22 @@ Support signed APK distribution through GitHub Releases for friends and family.
 
 ### V3 — Premium listening experience
 
-**Status: Not started.**
+**Status: Partial.** Performance work is almost completed. The listening features have not started.
 
 - [ ] Equalizer. **Not started.**
 - [ ] Sleep timer. **Not started.**
 - [ ] Lyrics. **Not started.**
 - [ ] Listening statistics. **Not started.**
 - [ ] Playlist backup and restore. **Not started.**
-- [ ] Performance optimization. **Not started.**
+- [ ] Performance optimization. **Almost completed:** see section 7.
 
 ### V4 — Personal music ecosystem
 
-**Status: Not started.**
+**Status: Partial.** Accounts and sync are almost completed. The other items have not started.
 
 - [ ] Optional self-hosted music server. **Not started.**
-- [ ] Personal cloud synchronization. **Not started.**
-- [ ] Multi-device library synchronization. **Not started.**
+- [ ] Personal cloud synchronization. **Almost completed:** see section 5.
+- [ ] Multi-device library synchronization. **Almost completed:** covers favourites, playlists and history. Music files are not copied between phones.
 - [ ] Optional authentication. **Not started.**
 - [ ] Documented interoperability API. **Not started.**
 - [ ] Preparation for a separate native iOS application. **Not started.**

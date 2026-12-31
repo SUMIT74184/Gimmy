@@ -30,6 +30,13 @@ public final class CompressionWorker extends Worker {
         super(context, parameters);
     }
 
+    /** Starts WorkManager if a batch was ever queued, so one interrupted by a force stop can continue. */
+    public static void resume(Context context) {
+        if (context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).contains("operation")) {
+            androidx.work.WorkManager.getInstance(context);
+        }
+    }
+
     public static File copies(Context context) {
         return new File(context.getFilesDir(), "optimized");
     }

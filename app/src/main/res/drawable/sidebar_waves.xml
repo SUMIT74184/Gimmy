@@ -1,0 +1,10 @@
+<!-- Faint waves in the chosen accent, low enough to stay clear of the text above them. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="320dp"
+    android:height="96dp" android:viewportWidth="320" android:viewportHeight="96">
+    <path android:fillColor="?attr/colorPrimary" android:fillAlpha="0.1"
+        android:pathData="M0,65.7 C21.7,62.6 43.3,62.2 65.0,65.0 C86.7,67.8 108.3,73.2 130.0,76.3 C151.7,79.4 173.3,79.8 195.0,77.0 C216.7,74.2 238.3,68.8 260.0,65.7 C280.0,62.8 300.0,62.2 320.0,64.4 V96 H0 Z"/>
+    <path android:fillColor="?attr/colorPrimary" android:fillAlpha="0.12"
+        android:pathData="M0,82.5 C16.7,85.1 33.3,85.7 50.0,83.9 C66.7,82.0 83.3,78.0 100.0,75.5 C116.7,72.9 133.3,72.3 150.0,74.1 C166.7,76.0 183.3,80.0 200.0,82.5 C216.7,85.1 233.3,85.7 250.0,83.9 C266.7,82.0 283.3,78.0 300.0,75.5 C306.7,74.5 313.3,73.7 320.0,73.3 V96 H0 Z"/>
+    <path android:fillColor="?attr/colorPrimary" android:fillAlpha="0.18"
+        android:pathData="M0,83.0 C12.5,83.2 25.0,85.3 37.5,87.4 C50.0,89.5 62.5,91.2 75.0,91.0 C87.5,90.8 100.0,88.7 112.5,86.6 C125.0,84.5 137.5,82.8 150.0,83.0 C162.5,83.2 175.0,85.3 187.5,87.4 C200.0,89.5 212.5,91.2 225.0,91.0 C237.5,90.8 250.0,88.7 262.5,86.6 C275.0,84.5 287.5,82.8 300.0,83.0 C306.7,83.1 313.3,83.7 320.0,84.6 V96 H0 Z"/>
+</vector>
