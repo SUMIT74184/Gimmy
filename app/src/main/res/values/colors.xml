@@ -1,0 +1,8 @@
+<resources>
+    <color name="accent">#415E36</color>
+    <color name="on_accent">#FFFFFF</color>
+    <color name="canvas">#F9F8F1</color>
+    <color name="panel">#E6E9DB</color>
+    <color name="ink">#1C211A</color>
+    <color name="muted">#4D574A</color>
+</resources>

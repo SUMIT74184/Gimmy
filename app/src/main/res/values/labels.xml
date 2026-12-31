@@ -1,0 +1,33 @@
+<resources>
+    <string name="back_to_library">Back to library</string>
+    <string name="browse">Browse</string>
+    <string name="cancel_compression">Cancel compression</string>
+    <string name="change_quota">Change quota</string>
+    <string name="choose_quality">Choose quality</string>
+    <string name="choose_tracks">Choose tracks</string>
+    <string name="compression">Compression</string>
+    <string name="favourites">Favourites</string>
+    <string name="find_identical_files">Find identical files</string>
+    <string name="home">Home</string>
+    <string name="import_label">Import</string>
+    <string name="largest_tracks">Largest tracks</string>
+    <string name="library">Library</string>
+    <string name="manage_optimized_copies">Manage optimized copies</string>
+    <string name="more_options_symbol">⋯</string>
+    <string name="next">Next</string>
+    <string name="options">Options</string>
+    <string name="play">Play</string>
+    <string name="play_all">Play all</string>
+    <string name="playback_position">Playback position</string>
+    <string name="playlists">Playlists</string>
+    <string name="previous">Previous</string>
+    <string name="queue">Queue</string>
+    <string name="repeat">Repeat</string>
+    <string name="retry">Retry</string>
+    <string name="run_only_while_charging">Run only while charging</string>
+    <string name="search">Search</string>
+    <string name="search_songs_artists_and_albums">Search songs, artists and albums</string>
+    <string name="shuffle">Shuffle</string>
+    <string name="stop">Stop</string>
+    <string name="storage">Storage</string>
+</resources>
